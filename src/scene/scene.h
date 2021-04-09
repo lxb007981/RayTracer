@@ -262,6 +262,12 @@ public:
 	void add( Light* light )
 	{ lights.push_back( light ); }
 
+	vec3f getAmbientLight() const 
+	{ return ambientLight; }
+
+	void setAmbientLight(const vec3f& al)
+	{ ambientLight = al.clamp(); }
+
 	bool intersect( const ray& r, isect& i ) const;
 	void initScene();
 
@@ -277,6 +283,7 @@ private:
 	list<Geometry*> nonboundedobjects;
 	list<Geometry*> boundedobjects;
     list<Light*> lights;
+	vec3f ambientLight;
     Camera camera;
 	
 	// Each object in the scene, provided that it has hasBoundingBoxCapability(),

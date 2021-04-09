@@ -17,6 +17,34 @@ vec3f Material::shade( Scene *scene, const ray& r, const isect& i ) const
 	// shading model, including the contributions of all the light sources.
     // You will need to call both distanceAttenuation() and shadowAttenuation()
     // somewhere in your code in order to compute shadows and light falloff.
+	vec3f color = ke;
+	
+	vec3f one = vec3f(1, 1, 1);
+	vec3f opacity = one - kt;
 
-	return kd;
+	color += prod(opacity, prod(ka, scene->getAmbientLight()));
+
+	vec3f N = i.N;
+	vec3f P = r.at(i.t);
+	vec3f V = -r.getDirection();
+	Light* pLight;
+	for (auto iter = scene->beginLights(); iter != scene->endLights(); ++iter)
+	{
+		pLight = *iter;
+		vec3f L = pLight->getDirection(P).normalize();	// point to light source
+		vec3f intensity = pLight->getColor(P);
+		double distAtte = pLight->distanceAttenuation(P);
+		vec3f shadowAtte = pLight->shadowAttenuation(P);
+		vec3f attenuation = distAtte * shadowAtte;
+		vec3f diffuseTerm = prod(prod(intensity, kd * max(L.dot(N), 0.0)), opacity);
+
+		vec3f R = 2 * L.dot(N) * N - L;
+		R = R.normalize();
+		vec3f specularTerm = ks * (pow(max(0.0, R.dot(V)), shininess * 128));
+		specularTerm = prod(specularTerm, intensity);
+
+		color += prod(attenuation, diffuseTerm + specularTerm);
+	}
+
+	return color;
 }
