@@ -92,6 +92,34 @@ void TraceUI::cb_depthSlides(Fl_Widget* o, void* v)
 	((TraceUI*)(o->user_data()))->m_nDepth=int( ((Fl_Slider *)o)->value() ) ;
 }
 
+void TraceUI::cb_constantAttenuationCoeffSlides(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->constantAttenuationCoeff = float(((Fl_Slider*)o)->value());
+	pUI->raytracer->setDistAtteCoeff(pUI->constantAttenuationCoeff, pUI->linearAttenuationCoeff, pUI->quadraticAttenuationCoeff);
+}
+
+void TraceUI::cb_linearAttenuationCoeffSlides(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->linearAttenuationCoeff = float(((Fl_Slider*)o)->value());
+	pUI->raytracer->setDistAtteCoeff(pUI->constantAttenuationCoeff, pUI->linearAttenuationCoeff, pUI->quadraticAttenuationCoeff);
+}
+
+void TraceUI::cb_quadraticAttenuationCoeffSlides(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->quadraticAttenuationCoeff = float(((Fl_Slider*)o)->value());
+	pUI->raytracer->setDistAtteCoeff(pUI->constantAttenuationCoeff, pUI->linearAttenuationCoeff, pUI->quadraticAttenuationCoeff);
+}
+
+void TraceUI::cb_ambientCoeffSlides(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->ambientCoeff = float(((Fl_Slider*)o)->value());
+	pUI->raytracer->setambientCoeff(pUI->ambientCoeff);
+}
+
 void TraceUI::cb_render(Fl_Widget* o, void* v)
 {
 	char buffer[256];
@@ -214,7 +242,12 @@ TraceUI::TraceUI() {
 	// init.
 	m_nDepth = 0;
 	m_nSize = 150;
-	m_mainWindow = new Fl_Window(100, 40, 320, 100, "Ray <Not Loaded>");
+	constantAttenuationCoeff = 0.25;
+	linearAttenuationCoeff = 0.25;
+	quadraticAttenuationCoeff = 0.5;
+	ambientCoeff = 0.2;
+
+	m_mainWindow = new Fl_Window(100, 40, 400, 400, "Ray <Not Loaded>");
 		m_mainWindow->user_data((void*)(this));	// record self to be used by static callback functions
 		// install menu bar
 		m_menubar = new Fl_Menu_Bar(0, 0, 320, 25);
@@ -245,6 +278,46 @@ TraceUI::TraceUI() {
 		m_sizeSlider->value(m_nSize);
 		m_sizeSlider->align(FL_ALIGN_RIGHT);
 		m_sizeSlider->callback(cb_sizeSlides);
+
+		// install slider constant attenuation
+		m_depthSlider = new Fl_Value_Slider(10, 80, 180, 20, "Attenuation, Constant");
+		m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_depthSlider->type(FL_HOR_NICE_SLIDER);
+		m_depthSlider->labelfont(FL_COURIER);
+		m_depthSlider->labelsize(12);
+		m_depthSlider->minimum(0.0);
+		m_depthSlider->maximum(1.0);
+		m_depthSlider->step(0.01);
+		m_depthSlider->value(constantAttenuationCoeff);
+		m_depthSlider->align(FL_ALIGN_RIGHT);
+		m_depthSlider->callback(cb_constantAttenuationCoeffSlides);
+
+		// install slider linear attenuation
+		m_depthSlider = new Fl_Value_Slider(10, 105, 180, 20, "Attenuation, Linear");
+		m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_depthSlider->type(FL_HOR_NICE_SLIDER);
+		m_depthSlider->labelfont(FL_COURIER);
+		m_depthSlider->labelsize(12);
+		m_depthSlider->minimum(0.0);
+		m_depthSlider->maximum(1.0);
+		m_depthSlider->step(0.01);
+		m_depthSlider->value(linearAttenuationCoeff);
+		m_depthSlider->align(FL_ALIGN_RIGHT);
+		m_depthSlider->callback(cb_linearAttenuationCoeffSlides);
+
+		// install slider quadratic attenuation
+		m_depthSlider = new Fl_Value_Slider(10, 130, 180, 20, "Attenuation, Quadratic");
+		m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_depthSlider->type(FL_HOR_NICE_SLIDER);
+		m_depthSlider->labelfont(FL_COURIER);
+		m_depthSlider->labelsize(12);
+		m_depthSlider->minimum(0.0);
+		m_depthSlider->maximum(1.0);
+		m_depthSlider->step(0.01);
+		m_depthSlider->value(quadraticAttenuationCoeff);
+		m_depthSlider->align(FL_ALIGN_RIGHT);
+		m_depthSlider->callback(cb_quadraticAttenuationCoeffSlides);
+
 
 		m_renderButton = new Fl_Button(240, 27, 70, 25, "&Render");
 		m_renderButton->user_data((void*)(this));

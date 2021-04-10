@@ -41,6 +41,12 @@ vec3f DirectionalLight::getDirection( const vec3f& P ) const
 	return -orientation;
 }
 
+void DirectionalLight::setDistAtteCoeff(double constant, double linear, double quadratic)
+{
+	double lorem = 0;
+	return;
+}
+
 double PointLight::distanceAttenuation( const vec3f& P ) const
 {
 	// YOUR CODE HERE
@@ -102,3 +108,4 @@ vec3f PointLight::shadowAttenuation(const vec3f& P) const
 	}
 	return res;
 }
+

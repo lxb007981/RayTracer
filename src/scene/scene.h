@@ -268,6 +268,8 @@ public:
 	void setAmbientLight(const vec3f& al)
 	{ ambientLight = al.clamp(); }
 
+	void setDistAtteCoeff(double constant, double linear, double quadratic);
+
 	bool intersect( const ray& r, isect& i ) const;
 	void initScene();
 

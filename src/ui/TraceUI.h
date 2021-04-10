@@ -48,6 +48,11 @@ private:
 	int			m_nSize;
 	int			m_nDepth;
 
+	double		constantAttenuationCoeff;
+	double		linearAttenuationCoeff;
+	double		quadraticAttenuationCoeff;
+	double      ambientCoeff;
+
 // static class members
 	static Fl_Menu_Item menuitems[];
 
@@ -62,6 +67,11 @@ private:
 
 	static void cb_sizeSlides(Fl_Widget* o, void* v);
 	static void cb_depthSlides(Fl_Widget* o, void* v);
+
+	static void cb_constantAttenuationCoeffSlides(Fl_Widget* o, void* v);
+	static void cb_linearAttenuationCoeffSlides(Fl_Widget* o, void* v);
+	static void cb_quadraticAttenuationCoeffSlides(Fl_Widget* o, void* v);
+	static void cb_ambientCoeffSlides(Fl_Widget* o, void* v);
 
 	static void cb_render(Fl_Widget* o, void* v);
 	static void cb_stop(Fl_Widget* o, void* v);

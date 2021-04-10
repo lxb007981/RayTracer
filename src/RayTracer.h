@@ -21,10 +21,10 @@ public:
 	void traceSetup( int w, int h );
 	void traceLines( int start = 0, int stop = 10000000 );
 	void tracePixel( int i, int j );
-
 	bool loadScene( char* fn );
-
 	bool sceneLoaded();
+	void setDistAtteCoeff(double constant, double linear, double quadratic);
+	void setambientCoeff(double ambientCoeff);
 
 private:
 	unsigned char *buffer;

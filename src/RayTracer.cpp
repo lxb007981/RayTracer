@@ -205,3 +205,12 @@ void RayTracer::tracePixel( int i, int j )
 	pixel[1] = (int)( 255.0 * col[1]);
 	pixel[2] = (int)( 255.0 * col[2]);
 }
+
+void RayTracer::setDistAtteCoeff(double constant, double linear, double quadratic) {
+	if (!m_bSceneLoaded) { return; }
+	scene->setDistAtteCoeff(constant, linear, quadratic);
+}
+
+void RayTracer::setambientCoeff(double ambientCoeff) {
+	return;
+}
