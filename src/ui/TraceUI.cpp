@@ -41,6 +41,24 @@ void TraceUI::cb_load_scene(Fl_Menu_* o, void* v)
 	}
 }
 
+void TraceUI::cb_load_background(Fl_Menu_* o, void* v)
+{
+	TraceUI* pUI = whoami(o);
+
+	char* newfile = fl_file_chooser("Open Image?", "*.bmp", NULL);
+	if (newfile != NULL)
+	{
+		pUI->raytracer->loadBackground(newfile);
+		pUI->m_EnableBackgroundButton->activate();
+	}
+}
+
+void TraceUI::cb_enable_background(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->m_bEnableBackground = bool(((Fl_Check_Button*)o)->value());
+}
+
 void TraceUI::cb_save_image(Fl_Menu_* o, void* v) 
 {
 	TraceUI* pUI=whoami(o);
@@ -195,10 +213,16 @@ int TraceUI::getDepth()
 	return m_nDepth;
 }
 
+bool TraceUI::getEnableBackground()
+{
+	return m_bEnableBackground;
+}
+
 // menu definition
 Fl_Menu_Item TraceUI::menuitems[] = {
 	{ "&File",		0, 0, 0, FL_SUBMENU },
 		{ "&Load Scene...",	FL_ALT + 'l', (Fl_Callback *)TraceUI::cb_load_scene },
+		{ "&Load Background",	FL_ALT + 'b', (Fl_Callback*)TraceUI::cb_load_background },
 		{ "&Save Image...",	FL_ALT + 's', (Fl_Callback *)TraceUI::cb_save_image },
 		{ "&Exit",			FL_ALT + 'e', (Fl_Callback *)TraceUI::cb_exit },
 		{ 0 },
@@ -253,6 +277,13 @@ TraceUI::TraceUI() {
 		m_stopButton = new Fl_Button(240, 55, 70, 25, "&Stop");
 		m_stopButton->user_data((void*)(this));
 		m_stopButton->callback(cb_stop);
+
+		//Fl_Button(int X, int Y, int W, int H, const char* L = 0);
+		m_EnableBackgroundButton = new Fl_Check_Button(10, 83, 117, 25, "&Background");
+		m_EnableBackgroundButton->value(m_bEnableBackground);
+		m_EnableBackgroundButton->user_data((void*)(this));
+		m_EnableBackgroundButton->callback(cb_enable_background);
+		m_EnableBackgroundButton->deactivate();
 
 		m_mainWindow->callback(cb_exit2);
 		m_mainWindow->when(FL_HIDE);

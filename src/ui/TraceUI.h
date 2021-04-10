@@ -31,6 +31,7 @@ public:
 
 	Fl_Button*			m_renderButton;
 	Fl_Button*			m_stopButton;
+	Fl_Check_Button*	m_EnableBackgroundButton;
 
 	TraceGLWindow*		m_traceGlWindow;
 
@@ -41,19 +42,22 @@ public:
 
 	int			getSize();
 	int			getDepth();
+	bool		getEnableBackground();
 
 private:
 	RayTracer*	raytracer;
 
 	int			m_nSize;
 	int			m_nDepth;
-
+	bool		m_bEnableBackground;
 // static class members
 	static Fl_Menu_Item menuitems[];
 
 	static TraceUI* whoami(Fl_Menu_* o);
 
 	static void cb_load_scene(Fl_Menu_* o, void* v);
+	static void cb_load_background(Fl_Menu_* o, void* v);
+	static void cb_enable_background(Fl_Widget* o, void* v);
 	static void cb_save_image(Fl_Menu_* o, void* v);
 	static void cb_exit(Fl_Menu_* o, void* v);
 	static void cb_about(Fl_Menu_* o, void* v);
