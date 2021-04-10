@@ -28,7 +28,7 @@ public:
 
 	Fl_Slider*			m_sizeSlider;
 	Fl_Slider*			m_depthSlider;
-
+	Fl_Slider*			m_thresSlider;
 	Fl_Button*			m_renderButton;
 	Fl_Button*			m_stopButton;
 	Fl_Check_Button*	m_EnableBackgroundButton;
@@ -42,6 +42,7 @@ public:
 
 	int			getSize();
 	int			getDepth();
+	double		getThreshold();
 	bool		getEnableBackground();
 
 private:
@@ -49,6 +50,7 @@ private:
 
 	int			m_nSize;
 	int			m_nDepth;
+	double		m_dThreshold;
 	bool		m_bEnableBackground;
 // static class members
 	static Fl_Menu_Item menuitems[];
@@ -66,6 +68,7 @@ private:
 
 	static void cb_sizeSlides(Fl_Widget* o, void* v);
 	static void cb_depthSlides(Fl_Widget* o, void* v);
+	static void cb_thresSlides(Fl_Widget* o, void* v);
 
 	static void cb_render(Fl_Widget* o, void* v);
 	static void cb_stop(Fl_Widget* o, void* v);

@@ -110,6 +110,12 @@ void TraceUI::cb_depthSlides(Fl_Widget* o, void* v)
 	((TraceUI*)(o->user_data()))->m_nDepth=int( ((Fl_Slider *)o)->value() ) ;
 }
 
+void TraceUI::cb_thresSlides(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->m_dThreshold = int(((Fl_Slider*)o)->value());
+}
+
 void TraceUI::cb_render(Fl_Widget* o, void* v)
 {
 	char buffer[256];
@@ -213,6 +219,11 @@ int TraceUI::getDepth()
 	return m_nDepth;
 }
 
+double TraceUI::getThreshold()
+{
+	return m_dThreshold;
+}
+
 bool TraceUI::getEnableBackground()
 {
 	return m_bEnableBackground;
@@ -238,7 +249,7 @@ TraceUI::TraceUI() {
 	// init.
 	m_nDepth = 0;
 	m_nSize = 150;
-	m_mainWindow = new Fl_Window(100, 40, 320, 100, "Ray <Not Loaded>");
+	m_mainWindow = new Fl_Window(100, 40, 320, 200, "Ray <Not Loaded>");
 		m_mainWindow->user_data((void*)(this));	// record self to be used by static callback functions
 		// install menu bar
 		m_menubar = new Fl_Menu_Bar(0, 0, 320, 25);
@@ -278,8 +289,21 @@ TraceUI::TraceUI() {
 		m_stopButton->user_data((void*)(this));
 		m_stopButton->callback(cb_stop);
 
-		//Fl_Button(int X, int Y, int W, int H, const char* L = 0);
-		m_EnableBackgroundButton = new Fl_Check_Button(10, 83, 117, 25, "&Background");
+		// install slider threshold
+		m_thresSlider = new Fl_Value_Slider(10, 82, 180, 20, "Threshold");
+		m_thresSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_thresSlider->type(FL_HOR_NICE_SLIDER);
+		m_thresSlider->labelfont(FL_COURIER);
+		m_thresSlider->labelsize(12);
+		m_thresSlider->minimum(0.00);
+		m_thresSlider->maximum(1.00);
+		m_thresSlider->step(0.01);
+		m_thresSlider->value(m_dThreshold);
+		m_thresSlider->align(FL_ALIGN_RIGHT);
+		m_thresSlider->callback(cb_thresSlides);
+
+
+		m_EnableBackgroundButton = new Fl_Check_Button(10, 111, 117, 25, "&Background");
 		m_EnableBackgroundButton->value(m_bEnableBackground);
 		m_EnableBackgroundButton->user_data((void*)(this));
 		m_EnableBackgroundButton->callback(cb_enable_background);

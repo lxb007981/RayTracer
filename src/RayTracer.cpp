@@ -20,7 +20,8 @@ vec3f RayTracer::trace( Scene *scene, double x, double y )
 {
     ray r( vec3f(0,0,0), vec3f(0,0,0) );
     scene->getCamera()->rayThrough( x,y,r );
-	return traceRay( scene, r, vec3f(1.0,1.0,1.0), 0 , 1.0).clamp();
+	double threshold = traceUI->getThreshold();
+	return traceRay( scene, r, vec3f(threshold, threshold, threshold), 0 , 1.0).clamp();
 }
 
 // Do recursive ray tracing!  You'll want to insert a lot of code here
@@ -35,7 +36,7 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 
 		const Material& m = i.getMaterial();
 		vec3f color = m.shade(scene, r, i);
-		if (depth >= traceUI->getDepth()) {
+		if (depth >= traceUI->getDepth() || color < thresh) {
 			return color;
 		}
 		vec3f currentP = r.at(i.t);
