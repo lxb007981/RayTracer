@@ -2,6 +2,7 @@
 
 #include "Sphere.h"
 
+// strictly follows slide 6/17 pf "ray tracing details"
 bool Sphere::intersectLocal( const ray& r, isect& i ) const
 {
 	vec3f v = -r.getPosition();
@@ -12,8 +13,12 @@ bool Sphere::intersectLocal( const ray& r, isect& i ) const
 		return false;
 	}
 
+	// calculate t2= -b+sqrt(b^2-4ac)/2a
+	// notice how from the object point;s of view the ray sign is inverted
+	// resulting in the minus b instead of b. And this t2 is further scaled down b 2.
+	// but does not matter because it is only testing intersection, not calculating the intersection point.
 	discriminant = sqrt( discriminant );
-	double t2 = b + discriminant;
+	double t2 = b + discriminant; 
 
 	if( t2 <= RAY_EPSILON ) {
 		return false;

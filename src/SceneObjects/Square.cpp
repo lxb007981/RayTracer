@@ -2,11 +2,14 @@
 
 #include "Square.h"
 
+
 bool Square::intersectLocal( const ray& r, isect& i ) const
 {
 	vec3f p = r.getPosition();
 	vec3f d = r.getDirection();
 
+	//  z=0 ray parallel to squared box
+	// this says that the box lies on x-y plane
 	if( d[2] == 0.0 ) {
 		return false;
 	}
@@ -19,6 +22,7 @@ bool Square::intersectLocal( const ray& r, isect& i ) const
 
 	vec3f P = r.at( t );
 
+	// the two edges of suares are -0.5, positive 0.5
 	if( P[0] < -0.5 || P[0] > 0.5 ) {	
 		return false;
 	}
