@@ -8,7 +8,9 @@
 #include "scene/ray.h"
 #include "fileio/read.h"
 #include "fileio/parse.h"
+#include "ui/TraceUI.h"
 
+extern TraceUI* traceUI;
 // Trace a top-level ray through normalized window coordinates (x,y)
 // through the projection plane, and out into the scene.  All we do is
 // enter the main ray-tracing method, getting things started by plugging
@@ -17,19 +19,62 @@ vec3f RayTracer::trace( Scene *scene, double x, double y )
 {
     ray r( vec3f(0,0,0), vec3f(0,0,0) );
     scene->getCamera()->rayThrough( x,y,r );
-	return traceRay( scene, r, vec3f(1.0,1.0,1.0), 0 ).clamp();
+	return traceRay( scene, r, vec3f(1.0,1.0,1.0), 0 , 1.0).clamp();
 }
 
 // Do recursive ray tracing!  You'll want to insert a lot of code here
 // (or places called from here) to handle reflection, refraction, etc etc.
 vec3f RayTracer::traceRay( Scene *scene, const ray& r, 
-	const vec3f& thresh, int depth )
+	const vec3f& thresh, int depth, double lastMaterialIndex )
 {
 	isect i;
 
 	if( scene->intersect( r, i ) ) {
 		// YOUR CODE HERE
 
+		const Material& m = i.getMaterial();
+		vec3f color = m.shade(scene, r, i);
+		if (depth >= traceUI->getDepth()) {
+			return color;
+		}
+		vec3f currentP = r.at(i.t);
+		vec3f V = -r.getDirection();
+		vec3f N = i.N;
+		if (!m.kr.iszero())
+		{//reflection
+			vec3f R = 2 * (N * V) * N - (V);	
+			ray reflectionRay = ray(currentP, R);
+			color += prod(m.kr, traceRay(scene, reflectionRay, thresh, depth + 1, lastMaterialIndex));
+		}
+		if (!m.kt.iszero())
+		{//refraction
+			vec3f NBar;
+			double newIndex;
+			if (N * V < 0) {
+				//ray leaving an object
+				NBar = -N;
+				newIndex = 1.0;
+			}
+			else {
+				//ray enter an object
+				NBar = N;
+				newIndex = m.index;
+			}
+			double indexRatio = lastMaterialIndex / newIndex;
+			double N_dot_I = NBar * V;
+			double determinant = 1 - indexRatio * indexRatio * (1 - N_dot_I * N_dot_I);
+			if (determinant < 0.0)
+			{
+				//total reflection
+			}
+			else
+			{
+				vec3f TBar = (indexRatio * N_dot_I - sqrt(determinant)) * NBar - indexRatio * V;
+				ray refractedRay = ray(currentP, TBar);
+				color += prod(m.kt, traceRay(scene, refractedRay, thresh, depth + 1, newIndex));
+			}
+			
+		}
 		// An intersection occured!  We've got work to do.  For now,
 		// this code gets the material for the surface that was intersected,
 		// and asks that material to provide a color for the ray.  
@@ -38,9 +83,8 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 		// Instead of just returning the result of shade(), add some
 		// more steps: add in the contributions from reflected and refracted
 		// rays.
-
-		const Material& m = i.getMaterial();
-		return m.shade(scene, r, i);
+		return color;
+		 
 	
 	} else {
 		// No intersection.  This ray travels to infinity, so we color
