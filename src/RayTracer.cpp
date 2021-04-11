@@ -9,6 +9,7 @@
 #include "fileio/read.h"
 #include "fileio/parse.h"
 #include "ui/TraceUI.h"
+#include <stdlib.h>
 
 extern TraceUI* traceUI;
 // Trace a top-level ray through normalized window coordinates (x,y)
@@ -100,7 +101,10 @@ RayTracer::RayTracer()
 	buffer = NULL;
 	buffer_width = buffer_height = 256;
 	scene = NULL;
-
+	adaptiveSuper = false;
+	superSample = false;
+	jitter = false;
+	samples = 1;
 	m_bSceneLoaded = false;
 }
 
@@ -189,21 +193,92 @@ void RayTracer::traceLines( int start, int stop )
 
 void RayTracer::tracePixel( int i, int j )
 {
-	vec3f col;
+	vec3f col(0.0, 0.0, 0.0);
 
 	if( !scene )
 		return;
 
-	double x = double(i)/double(buffer_width);
-	double y = double(j)/double(buffer_height);
-
-	col = trace( scene,x,y );
+	//double x = double(i)/double(buffer_width);
+	//double y = double(j)/double(buffer_height);
+	
+	vector<vec3f> sampledPoints;
+	vector<vec3f> sampledPointsColor;
+	sampledPoints = antialiasPoints(i, j, buffer_width, buffer_height);
+	for (auto itr = sampledPoints.begin(); itr != sampledPoints.end(); itr++) {
+		vec3f point = trace(scene, (*itr)[0], (*itr)[1]);
+		sampledPointsColor.push_back(point);
+		col += point;
+	}
+	if (!adaptiveSuper) { 
+		// super sampling or jittering
+		col = col / sampledPoints.size();
+	}
+	else {
+		// adaptive super sampling. 
+		// FUCK C++ FUCK PROGRAMMING
+		// I AM NOT A CS STUDENT CANNOT USE NATIVE INBUILT MATRIX LIBRARY OR CONFIGURATION DOES NOT PASS THROUGH!
+		double x1 = double(i) / double(buffer_width);
+		double y1 = double(j) / double(buffer_height);
+		double x2 = (double(i)+1) / double(buffer_width);
+		double y2 = (double(j)+1) / double(buffer_height);
+		int total = 4; // four already calculated and summed to col before if-else clause.
+		adaptSquare(x1, y1, x2, y2, sampledPointsColor, 2, &total, &col); // max depth equals to 2
+		col /= total;
+		if (samples == 5) {
+			col[0] = double(1) / 20.0 * double(total);
+			col[1] = double(1) / 20.0 * double(total);
+			col[2] = double(1) / 20.0 * double(total);
+			col.clamp();
+		}
+	}
 
 	unsigned char *pixel = buffer + ( i + j * buffer_width ) * 3;
 
 	pixel[0] = (int)( 255.0 * col[0]);
 	pixel[1] = (int)( 255.0 * col[1]);
 	pixel[2] = (int)( 255.0 * col[2]);
+}
+
+// x1, y1, coordinate of the left bottom 
+// x2, y2, coordinate of the right top
+// vec3f lb, vec3f rb, vec3f lt, vec3f rt
+void RayTracer::adaptSquare(double x1, double y1, double x2, double y2, vector<vec3f> corners, int depth, int* total, vec3f* resultcol) {
+	// calculate difference of corner points
+	double rmin = 1.0, rmax = 0.0, bmin = 1.0, bmax = 0.0, gmin = 1.0, gmax = 0.0;
+	for (int itr = 0; itr < corners.size(); itr++) {
+		//printf("rgb %.3f %.3f %.3f ", corners.at(itr)[0], corners.at(itr)[1], corners.at(itr)[2]);
+		rmin = corners.at(itr)[0] > rmin? rmin: corners.at(itr)[0];
+		rmax = corners.at(itr)[0] < rmax ? rmax : corners.at(itr)[0];
+		gmin = corners.at(itr)[1] > gmin ? gmin : corners.at(itr)[1];
+		gmax = corners.at(itr)[1] < gmax ? gmax : corners.at(itr)[1];
+		bmin = corners.at(itr)[2] > bmin ? bmin : corners.at(itr)[2];
+		bmax = corners.at(itr)[2] < bmax ? bmax : corners.at(itr)[2];
+	}
+	// if not terminated differenence is large, calculate the five points and go to the level four boxes
+	if ((!depth==0) && (rmax - rmin > 0.1 || gmax - gmin > 0.1 || bmax - bmin > 0.1)) {
+		vec3f center = trace(scene, (x1 + x2) / 2, (y1 + y2) / 2);
+		vec3f centerdown = trace(scene, (x1 + x2) / 2, y1);
+		vec3f centerup = trace(scene, (x1 + x2) / 2, y2);
+		vec3f leftmiddle = trace(scene, x1, (y1 + y2) / 2);
+		vec3f rightmiddle = trace(scene, x2, (y1 + y2) / 2);
+		// Note ultimate variables are only accumulated when they were calculated
+		*resultcol += center + centerdown + centerup + leftmiddle + rightmiddle;
+		*total += 5;
+
+		vector<vec3f> zuoxia{corners.at(0), centerdown, leftmiddle, center};
+		adaptSquare(x1, y1, (x1+x2)/2, (y1+y2)/2, zuoxia, depth-1, total, resultcol);
+		vector<vec3f> youxia{ centerdown, corners.at(1), center, rightmiddle};
+		adaptSquare((x1+x2)/2, y1, x2, (y1 + y2) / 2, youxia, depth - 1, total, resultcol);
+		vector<vec3f> zuoshang{ leftmiddle, center, corners.at(2), centerup};
+		adaptSquare(x1, (y1+y2)/2, (x1 + x2) / 2, y2, zuoshang, depth - 1, total, resultcol);
+		vector<vec3f> youshang{ center, rightmiddle, centerup, corners.at(3) };
+		adaptSquare((x1+x2)/2, (y1+y2)/2, y1, y2, youshang, depth - 1, total, resultcol);
+	}
+	else {
+		// else stop recursion and return the average pixels
+		// nothing to do here
+		return;
+	}
 }
 
 void RayTracer::setDistAtteCoeff(double constant, double linear, double quadratic) {
@@ -219,4 +294,53 @@ void RayTracer::setLightDistance(double distanceScale) {
 void RayTracer::setAmbientCoeff(double ambientCoeff) {
 	if (!m_bSceneLoaded) { return; }
 	scene->setAmbientCoeff(ambientCoeff);
+}
+
+
+void RayTracer::setAdaptiveSuper(bool val) { adaptiveSuper = val; }
+void RayTracer::setSuperSample(bool val) { superSample = val; }
+void RayTracer::setJitter(bool val) { jitter = val; }
+void RayTracer::setAntialiasingSamples(int val) { samples = val; }
+
+vector<vec3f> RayTracer::antialiasPoints(int iint, int jint, int width, int height) {
+	vector<vec3f> sampledPoints;
+	double i = double(iint);
+	double j = double(jint);
+	double w = double(width);
+	double h = double(height);
+	if (!superSample && !adaptiveSuper) {
+		vec3f point(i/w, j/h, 0);
+		sampledPoints.push_back(point);
+	}
+	else if (superSample && !jitter){
+		// equal spacing super sub-pixel sampling, fixed grid world
+		for (int x = 0; x < samples; x++) {
+			for (int y = 0; y < samples; y++) {
+				vec3f point = vec3f(i / w + 1 / w * double(x) / double(samples), j / h + 1 / h * double(y) / double(samples), 0);
+				sampledPoints.push_back(point);
+			}
+		}
+	}
+	else if (superSample && jitter){
+		// jitter = uniform sampling displaced by a fraction of the size of the subpixel distance
+		double subx = 1 / w / double(samples);
+		double suby = 1 / h / double(samples);
+		double xcoord, ycoord;
+		for (int x = 0; x < samples; x++) {
+			for (int y = 0; y < samples; y++) {
+				xcoord = i / w + 1 / w * double(x) / double(samples) + ((double)rand() / RAND_MAX)*subx;
+				ycoord = j / h + 1 / h * double(y) / double(samples) + ((double)rand() / RAND_MAX) * suby;
+				sampledPoints.push_back(vec3f(xcoord, ycoord, 0));
+			}
+		}
+	}
+	else {
+		// adaptive samples: first level do the four corners of the pixel, adaptive subdivision determined upon the value
+		sampledPoints.push_back(vec3f(i / w, j / h, 0));
+		sampledPoints.push_back(vec3f((i+1) / w, j / h, 0));
+		sampledPoints.push_back(vec3f(i / w, (j+1) / h, 0));
+		sampledPoints.push_back(vec3f((i+1) / w, (j+1) / h, 0));
+	}
+	//if (superSample && jitter) {//}
+	return sampledPoints;
 }

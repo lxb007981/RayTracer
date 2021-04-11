@@ -5,11 +5,13 @@
 
 #include "scene/scene.h"
 #include "scene/ray.h"
+#include "vecmath/vecmath.h"
+#include <vector>
 
 class RayTracer
 {
 public:
-    RayTracer();
+	RayTracer();
     ~RayTracer();
 
     vec3f trace( Scene *scene, double x, double y );
@@ -27,13 +29,26 @@ public:
 	void setAmbientCoeff(double ambientCoeff);
 	void setLightDistance(double distanceScale);
 
+	void setAdaptiveSuper(bool val);
+	void setSuperSample(bool val);
+	void setJitter(bool val);
+	void setAntialiasingSamples(int samples);
+	vector<vec3f> antialiasPoints(int i, int j, int width, int height);
+	void adaptSquare(double x1, double y1, double x2, double y2, vector<vec3f> corners, int depth, int* total, vec3f* resultcol);
+
 private:
 	unsigned char *buffer;
 	int buffer_width, buffer_height;
 	int bufferSize;
+	int samples;
 	Scene *scene;
 
 	bool m_bSceneLoaded;
+	bool adaptiveSuper;
+	bool superSample;
+	bool jitter;
+
+	
 };
 
 #endif // __RAYTRACER_H__

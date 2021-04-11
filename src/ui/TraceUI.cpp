@@ -126,6 +126,58 @@ void TraceUI::cb_scalelightDistance(Fl_Widget* o, void* v) {
 	pUI->raytracer->setLightDistance(pUI->lightDistance);
 }
 
+//---Anti-aliasing buttons
+void TraceUI::cb_superSample(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	if (pUI->superSample) { 
+		pUI->superSample = FALSE; 
+		pUI->adaptiveSuper = FALSE;
+		pUI->m_adaptiveSuperLightButton->activate();
+	}
+	else { 
+		pUI->superSample = TRUE;
+		pUI->adaptiveSuper = FALSE;
+		// deselect the adaptive Super
+		pUI->m_adaptiveSuperLightButton->deactivate();
+	}
+	pUI->raytracer->setAdaptiveSuper(pUI->adaptiveSuper);
+	pUI->raytracer->setSuperSample(pUI->superSample);
+}
+
+void TraceUI::cb_adaptiveSuper(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	if (pUI->adaptiveSuper) {
+		pUI->adaptiveSuper = FALSE;
+		pUI->superSample = FALSE;
+		pUI->m_superSampleLightButton->activate();
+	}
+	else {
+		pUI->adaptiveSuper = TRUE;
+		pUI->superSample = FALSE;
+		// deselect the super sample button
+		pUI->m_superSampleLightButton->deactivate();
+	}
+	pUI->raytracer->setAdaptiveSuper(pUI->adaptiveSuper);
+	pUI->raytracer->setSuperSample(pUI->superSample);
+}
+
+void TraceUI::cb_jitter(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	if (pUI->jitter) pUI->jitter = FALSE;
+	else pUI->jitter = TRUE;
+	pUI->raytracer->setJitter(pUI->jitter);
+}
+
+void TraceUI::cb_antialiasingSamples(Fl_Widget* o, void* v) {
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->samples = int(((Fl_Slider*)o)->value());
+	pUI->raytracer->setAntialiasingSamples(pUI->samples);
+}
+
+
 void TraceUI::cb_render(Fl_Widget* o, void* v)
 {
 	char buffer[256];
@@ -244,6 +296,7 @@ Fl_Menu_Item TraceUI::menuitems[] = {
 	{ 0 }
 };
 
+
 TraceUI::TraceUI() {
 	// init.
 	m_nDepth = 0;
@@ -253,6 +306,11 @@ TraceUI::TraceUI() {
 	quadraticAttenuationCoeff = 0.5;
 	ambientCoeff = 1.0;
 	lightDistance = 1.0;
+	superSample = FALSE;
+	adaptiveSuper = FALSE;
+	jitter = FALSE;
+	samples = 1;
+
 
 	m_mainWindow = new Fl_Window(100, 40, 400, 400, "Ray <Not Loaded>");
 		m_mainWindow->user_data((void*)(this));	// record self to be used by static callback functions
@@ -351,6 +409,38 @@ TraceUI::TraceUI() {
 		m_lightDistanceScaleSlider->align(FL_ALIGN_RIGHT);
 		m_lightDistanceScaleSlider->callback(cb_scalelightDistance);
 
+		// install antialiasing gadets
+		m_superSampleLightButton = new Fl_Light_Button(10, 230, 110, 25, "Super Sample");
+		m_superSampleLightButton->user_data((void*)(this));
+		m_superSampleLightButton->labelfont(FL_COURIER);
+		m_superSampleLightButton->labelsize(12);
+		m_superSampleLightButton->callback(cb_superSample);
+
+		m_adaptiveSuperLightButton = new Fl_Light_Button(130, 230, 110, 25, "Adapt Super");
+		m_adaptiveSuperLightButton->user_data((void*)(this));
+		m_adaptiveSuperLightButton->labelfont(FL_COURIER);
+		m_adaptiveSuperLightButton->labelsize(12);
+		m_adaptiveSuperLightButton->callback(cb_adaptiveSuper);
+
+		m_jitterLightButton = new Fl_Light_Button(250, 230, 60, 25, "Jitter");
+		m_jitterLightButton->user_data((void*)(this));
+		m_jitterLightButton->labelfont(FL_COURIER);
+		m_jitterLightButton->labelsize(12);
+		m_jitterLightButton->callback(cb_jitter);
+
+		// install slider antialising samples
+		m_antialiasingSamplesSlider = new Fl_Value_Slider(10, 255, 180, 20, "Number of sup-pixel");
+		m_antialiasingSamplesSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_antialiasingSamplesSlider->type(FL_HOR_NICE_SLIDER);
+		m_antialiasingSamplesSlider->labelfont(FL_COURIER);
+		m_antialiasingSamplesSlider->labelsize(12);
+		m_antialiasingSamplesSlider->minimum(1);
+		m_antialiasingSamplesSlider->maximum(5);
+		m_antialiasingSamplesSlider->step(1);
+		m_antialiasingSamplesSlider->value(samples);
+		m_antialiasingSamplesSlider->align(FL_ALIGN_RIGHT);
+		m_antialiasingSamplesSlider->callback(cb_antialiasingSamples);
+		
 
 		m_renderButton = new Fl_Button(240, 27, 70, 25, "&Render");
 		m_renderButton->user_data((void*)(this));

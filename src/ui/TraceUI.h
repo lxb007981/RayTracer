@@ -34,6 +34,10 @@ public:
 	Fl_Slider*			m_ambientSlider;
 	Fl_Slider*			m_lightDistanceScaleSlider;
 
+	Fl_Light_Button*	m_superSampleLightButton;
+	Fl_Light_Button*	m_adaptiveSuperLightButton;
+	Fl_Light_Button*	m_jitterLightButton;
+	Fl_Slider*			m_antialiasingSamplesSlider;
 
 	Fl_Button*			m_renderButton;
 	Fl_Button*			m_stopButton;
@@ -60,6 +64,11 @@ private:
 	double      ambientCoeff;
 	double		lightDistance;
 
+	bool		superSample;
+	bool		adaptiveSuper;
+	bool		jitter;
+	int			samples;
+
 // static class members
 	static Fl_Menu_Item menuitems[];
 
@@ -80,6 +89,11 @@ private:
 	static void cb_quadraticAttenuationCoeffSlides(Fl_Widget* o, void* v);
 	static void cb_ambientCoeffSlides(Fl_Widget* o, void* v);
 	static void cb_scalelightDistance(Fl_Widget* o, void* v);
+
+	static void TraceUI::cb_superSample(Fl_Widget* o, void* v);
+	static void TraceUI::cb_adaptiveSuper(Fl_Widget* o, void* v);
+	static void TraceUI::cb_jitter(Fl_Widget* o, void* v);
+	static void TraceUI::cb_antialiasingSamples(Fl_Widget* o, void* v);
 
 	static void cb_render(Fl_Widget* o, void* v);
 	static void cb_stop(Fl_Widget* o, void* v);
