@@ -41,6 +41,24 @@ void TraceUI::cb_load_scene(Fl_Menu_* o, void* v)
 	}
 }
 
+void TraceUI::cb_load_background(Fl_Menu_* o, void* v)
+{
+	TraceUI* pUI = whoami(o);
+
+	char* newfile = fl_file_chooser("Open Image?", "*.bmp", NULL);
+	if (newfile != NULL)
+	{
+		pUI->raytracer->loadBackground(newfile);
+		pUI->m_EnableBackgroundButton->activate();
+	}
+}
+
+void TraceUI::cb_enable_background(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->m_bEnableBackground = bool(((Fl_Check_Button*)o)->value());
+}
+
 void TraceUI::cb_save_image(Fl_Menu_* o, void* v) 
 {
 	TraceUI* pUI=whoami(o);
@@ -90,6 +108,12 @@ void TraceUI::cb_sizeSlides(Fl_Widget* o, void* v)
 void TraceUI::cb_depthSlides(Fl_Widget* o, void* v)
 {
 	((TraceUI*)(o->user_data()))->m_nDepth=int( ((Fl_Slider *)o)->value() ) ;
+}
+
+void TraceUI::cb_thresSlides(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->m_dThreshold = int(((Fl_Slider*)o)->value());
 }
 
 void TraceUI::cb_constantAttenuationCoeffSlides(Fl_Widget* o, void* v)
@@ -281,10 +305,21 @@ int TraceUI::getDepth()
 	return m_nDepth;
 }
 
+double TraceUI::getThreshold()
+{
+	return m_dThreshold;
+}
+
+bool TraceUI::getEnableBackground()
+{
+	return m_bEnableBackground;
+}
+
 // menu definition
 Fl_Menu_Item TraceUI::menuitems[] = {
 	{ "&File",		0, 0, 0, FL_SUBMENU },
 		{ "&Load Scene...",	FL_ALT + 'l', (Fl_Callback *)TraceUI::cb_load_scene },
+		{ "&Load Background",	FL_ALT + 'b', (Fl_Callback*)TraceUI::cb_load_background },
 		{ "&Save Image...",	FL_ALT + 's', (Fl_Callback *)TraceUI::cb_save_image },
 		{ "&Exit",			FL_ALT + 'e', (Fl_Callback *)TraceUI::cb_exit },
 		{ 0 },
@@ -301,6 +336,8 @@ TraceUI::TraceUI() {
 	// init.
 	m_nDepth = 0;
 	m_nSize = 150;
+	m_dThreshold = 0.00;
+	m_mainWindow = new Fl_Window(100, 40, 400, 400, "Ray <Not Loaded>");
 	constantAttenuationCoeff = 0.25;
 	linearAttenuationCoeff = 0.25;
 	quadraticAttenuationCoeff = 0.5;
@@ -313,146 +350,166 @@ TraceUI::TraceUI() {
 
 
 	m_mainWindow = new Fl_Window(100, 40, 400, 400, "Ray <Not Loaded>");
-		m_mainWindow->user_data((void*)(this));	// record self to be used by static callback functions
-		// install menu bar
-		m_menubar = new Fl_Menu_Bar(0, 0, 320, 25);
-		m_menubar->menu(menuitems);
+	m_mainWindow->user_data((void*)(this));	// record self to be used by static callback functions
+	// install menu bar
+	m_menubar = new Fl_Menu_Bar(0, 0, 400, 25);
+	m_menubar->menu(menuitems);
 
-		// install slider depth
-		m_depthSlider = new Fl_Value_Slider(10, 30, 180, 20, "Depth");
-		m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_depthSlider->type(FL_HOR_NICE_SLIDER);
-        m_depthSlider->labelfont(FL_COURIER);
-        m_depthSlider->labelsize(12);
-		m_depthSlider->minimum(0);
-		m_depthSlider->maximum(10);
-		m_depthSlider->step(1);
-		m_depthSlider->value(m_nDepth);
-		m_depthSlider->align(FL_ALIGN_RIGHT);
-		m_depthSlider->callback(cb_depthSlides);
+	// install slider depth
+	m_depthSlider = new Fl_Value_Slider(10, 30, 180, 20, "Depth");
+	m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_depthSlider->type(FL_HOR_NICE_SLIDER);
+m_depthSlider->labelfont(FL_COURIER);
+m_depthSlider->labelsize(12);
+	m_depthSlider->minimum(0);
+	m_depthSlider->maximum(10);
+	m_depthSlider->step(1);
+	m_depthSlider->value(m_nDepth);
+	m_depthSlider->align(FL_ALIGN_RIGHT);
+	m_depthSlider->callback(cb_depthSlides);
 
-		// install slider size
-		m_sizeSlider = new Fl_Value_Slider(10, 55, 180, 20, "Size");
-		m_sizeSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_sizeSlider->type(FL_HOR_NICE_SLIDER);
-        m_sizeSlider->labelfont(FL_COURIER);
-        m_sizeSlider->labelsize(12);
-		m_sizeSlider->minimum(64);
-		m_sizeSlider->maximum(512);
-		m_sizeSlider->step(1);
-		m_sizeSlider->value(m_nSize);
-		m_sizeSlider->align(FL_ALIGN_RIGHT);
-		m_sizeSlider->callback(cb_sizeSlides);
+	// install slider size
+	m_sizeSlider = new Fl_Value_Slider(10, 55, 180, 20, "Size");
+	m_sizeSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_sizeSlider->type(FL_HOR_NICE_SLIDER);
+m_sizeSlider->labelfont(FL_COURIER);
+m_sizeSlider->labelsize(12);
+	m_sizeSlider->minimum(64);
+	m_sizeSlider->maximum(512);
+	m_sizeSlider->step(1);
+	m_sizeSlider->value(m_nSize);
+	m_sizeSlider->align(FL_ALIGN_RIGHT);
+	m_sizeSlider->callback(cb_sizeSlides);
 
-		// install slider constant attenuation
-		m_constantAttenuationSlider = new Fl_Value_Slider(10, 80, 180, 20, "Attenuation, Constant");
-		m_constantAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_constantAttenuationSlider->type(FL_HOR_NICE_SLIDER);
-		m_constantAttenuationSlider->labelfont(FL_COURIER);
-		m_constantAttenuationSlider->labelsize(12);
-		m_constantAttenuationSlider->minimum(0.0);
-		m_constantAttenuationSlider->maximum(1.0);
-		m_constantAttenuationSlider->step(0.01);
-		m_constantAttenuationSlider->value(constantAttenuationCoeff);
-		m_constantAttenuationSlider->align(FL_ALIGN_RIGHT);
-		m_constantAttenuationSlider->callback(cb_constantAttenuationCoeffSlides);
+	// install slider constant attenuation
+	m_constantAttenuationSlider = new Fl_Value_Slider(10, 80, 180, 20, "Attenuation, Constant");
+	m_constantAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_constantAttenuationSlider->type(FL_HOR_NICE_SLIDER);
+	m_constantAttenuationSlider->labelfont(FL_COURIER);
+	m_constantAttenuationSlider->labelsize(12);
+	m_constantAttenuationSlider->minimum(0.0);
+	m_constantAttenuationSlider->maximum(1.0);
+	m_constantAttenuationSlider->step(0.01);
+	m_constantAttenuationSlider->value(constantAttenuationCoeff);
+	m_constantAttenuationSlider->align(FL_ALIGN_RIGHT);
+	m_constantAttenuationSlider->callback(cb_constantAttenuationCoeffSlides);
 
-		// install slider linear attenuation
-		m_linearAttenuationSlider = new Fl_Value_Slider(10, 105, 180, 20, "Attenuation, Linear");
-		m_linearAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_linearAttenuationSlider->type(FL_HOR_NICE_SLIDER);
-		m_linearAttenuationSlider->labelfont(FL_COURIER);
-		m_linearAttenuationSlider->labelsize(12);
-		m_linearAttenuationSlider->minimum(0.0);
-		m_linearAttenuationSlider->maximum(1.0);
-		m_linearAttenuationSlider->step(0.01);
-		m_linearAttenuationSlider->value(linearAttenuationCoeff);
-		m_linearAttenuationSlider->align(FL_ALIGN_RIGHT);
-		m_linearAttenuationSlider->callback(cb_linearAttenuationCoeffSlides);
+	// install slider linear attenuation
+	m_linearAttenuationSlider = new Fl_Value_Slider(10, 105, 180, 20, "Attenuation, Linear");
+	m_linearAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_linearAttenuationSlider->type(FL_HOR_NICE_SLIDER);
+	m_linearAttenuationSlider->labelfont(FL_COURIER);
+	m_linearAttenuationSlider->labelsize(12);
+	m_linearAttenuationSlider->minimum(0.0);
+	m_linearAttenuationSlider->maximum(1.0);
+	m_linearAttenuationSlider->step(0.01);
+	m_linearAttenuationSlider->value(linearAttenuationCoeff);
+	m_linearAttenuationSlider->align(FL_ALIGN_RIGHT);
+	m_linearAttenuationSlider->callback(cb_linearAttenuationCoeffSlides);
 
-		// install slider quadratic attenuation
-		m_quadraticAttenuationSlider = new Fl_Value_Slider(10, 130, 180, 20, "Attenuation, Quadratic");
-		m_quadraticAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_quadraticAttenuationSlider->type(FL_HOR_NICE_SLIDER);
-		m_quadraticAttenuationSlider->labelfont(FL_COURIER);
-		m_quadraticAttenuationSlider->labelsize(12);
-		m_quadraticAttenuationSlider->minimum(0.0);
-		m_quadraticAttenuationSlider->maximum(1.0);
-		m_quadraticAttenuationSlider->step(0.01);
-		m_quadraticAttenuationSlider->value(quadraticAttenuationCoeff);
-		m_quadraticAttenuationSlider->align(FL_ALIGN_RIGHT);
-		m_quadraticAttenuationSlider->callback(cb_quadraticAttenuationCoeffSlides);
+	// install slider quadratic attenuation
+	m_quadraticAttenuationSlider = new Fl_Value_Slider(10, 130, 180, 20, "Attenuation, Quadratic");
+	m_quadraticAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_quadraticAttenuationSlider->type(FL_HOR_NICE_SLIDER);
+	m_quadraticAttenuationSlider->labelfont(FL_COURIER);
+	m_quadraticAttenuationSlider->labelsize(12);
+	m_quadraticAttenuationSlider->minimum(0.0);
+	m_quadraticAttenuationSlider->maximum(1.0);
+	m_quadraticAttenuationSlider->step(0.01);
+	m_quadraticAttenuationSlider->value(quadraticAttenuationCoeff);
+	m_quadraticAttenuationSlider->align(FL_ALIGN_RIGHT);
+	m_quadraticAttenuationSlider->callback(cb_quadraticAttenuationCoeffSlides);
 
-		// install slider ambient coeff
-		m_ambientSlider = new Fl_Value_Slider(10, 155, 180, 20, "Ambient Scale");
-		m_ambientSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_ambientSlider->type(FL_HOR_NICE_SLIDER);
-		m_ambientSlider->labelfont(FL_COURIER);
-		m_ambientSlider->labelsize(12);
-		m_ambientSlider->minimum(0.0);
-		m_ambientSlider->maximum(1.0);
-		m_ambientSlider->step(0.01);
-		m_ambientSlider->value(ambientCoeff);
-		m_ambientSlider->align(FL_ALIGN_RIGHT);
-		m_ambientSlider->callback(cb_ambientCoeffSlides);
+	// install slider ambient coeff
+	m_ambientSlider = new Fl_Value_Slider(10, 155, 180, 20, "Ambient Scale");
+	m_ambientSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_ambientSlider->type(FL_HOR_NICE_SLIDER);
+	m_ambientSlider->labelfont(FL_COURIER);
+	m_ambientSlider->labelsize(12);
+	m_ambientSlider->minimum(0.0);
+	m_ambientSlider->maximum(1.0);
+	m_ambientSlider->step(0.01);
+	m_ambientSlider->value(ambientCoeff);
+	m_ambientSlider->align(FL_ALIGN_RIGHT);
+	m_ambientSlider->callback(cb_ambientCoeffSlides);
 
-		// install slider light scale
-		m_lightDistanceScaleSlider = new Fl_Value_Slider(10, 180, 180, 20, "Light Distance Scale");
-		m_lightDistanceScaleSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_lightDistanceScaleSlider->type(FL_HOR_NICE_SLIDER);
-		m_lightDistanceScaleSlider->labelfont(FL_COURIER);
-		m_lightDistanceScaleSlider->labelsize(12);
-		m_lightDistanceScaleSlider->minimum(0.0);
-		m_lightDistanceScaleSlider->maximum(1.0);
-		m_lightDistanceScaleSlider->step(0.01);
-		m_lightDistanceScaleSlider->value(lightDistance);
-		m_lightDistanceScaleSlider->align(FL_ALIGN_RIGHT);
-		m_lightDistanceScaleSlider->callback(cb_scalelightDistance);
+	// install slider light scale
+	m_lightDistanceScaleSlider = new Fl_Value_Slider(10, 180, 180, 20, "Light Distance Scale");
+	m_lightDistanceScaleSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_lightDistanceScaleSlider->type(FL_HOR_NICE_SLIDER);
+	m_lightDistanceScaleSlider->labelfont(FL_COURIER);
+	m_lightDistanceScaleSlider->labelsize(12);
+	m_lightDistanceScaleSlider->minimum(0.0);
+	m_lightDistanceScaleSlider->maximum(1.0);
+	m_lightDistanceScaleSlider->step(0.01);
+	m_lightDistanceScaleSlider->value(lightDistance);
+	m_lightDistanceScaleSlider->align(FL_ALIGN_RIGHT);
+	m_lightDistanceScaleSlider->callback(cb_scalelightDistance);
 
-		// install antialiasing gadets
-		m_superSampleLightButton = new Fl_Light_Button(10, 230, 110, 25, "Super Sample");
-		m_superSampleLightButton->user_data((void*)(this));
-		m_superSampleLightButton->labelfont(FL_COURIER);
-		m_superSampleLightButton->labelsize(12);
-		m_superSampleLightButton->callback(cb_superSample);
+	// install antialiasing gadets
+	m_superSampleLightButton = new Fl_Light_Button(10, 230, 110, 25, "Super Sample");
+	m_superSampleLightButton->user_data((void*)(this));
+	m_superSampleLightButton->labelfont(FL_COURIER);
+	m_superSampleLightButton->labelsize(12);
+	m_superSampleLightButton->callback(cb_superSample);
 
-		m_adaptiveSuperLightButton = new Fl_Light_Button(130, 230, 110, 25, "Adapt Super");
-		m_adaptiveSuperLightButton->user_data((void*)(this));
-		m_adaptiveSuperLightButton->labelfont(FL_COURIER);
-		m_adaptiveSuperLightButton->labelsize(12);
-		m_adaptiveSuperLightButton->callback(cb_adaptiveSuper);
+	m_adaptiveSuperLightButton = new Fl_Light_Button(130, 230, 110, 25, "Adapt Super");
+	m_adaptiveSuperLightButton->user_data((void*)(this));
+	m_adaptiveSuperLightButton->labelfont(FL_COURIER);
+	m_adaptiveSuperLightButton->labelsize(12);
+	m_adaptiveSuperLightButton->callback(cb_adaptiveSuper);
 
-		m_jitterLightButton = new Fl_Light_Button(250, 230, 60, 25, "Jitter");
-		m_jitterLightButton->user_data((void*)(this));
-		m_jitterLightButton->labelfont(FL_COURIER);
-		m_jitterLightButton->labelsize(12);
-		m_jitterLightButton->callback(cb_jitter);
+	m_jitterLightButton = new Fl_Light_Button(250, 230, 60, 25, "Jitter");
+	m_jitterLightButton->user_data((void*)(this));
+	m_jitterLightButton->labelfont(FL_COURIER);
+	m_jitterLightButton->labelsize(12);
+	m_jitterLightButton->callback(cb_jitter);
 
-		// install slider antialising samples
-		m_antialiasingSamplesSlider = new Fl_Value_Slider(10, 255, 180, 20, "Number of sup-pixel");
-		m_antialiasingSamplesSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_antialiasingSamplesSlider->type(FL_HOR_NICE_SLIDER);
-		m_antialiasingSamplesSlider->labelfont(FL_COURIER);
-		m_antialiasingSamplesSlider->labelsize(12);
-		m_antialiasingSamplesSlider->minimum(1);
-		m_antialiasingSamplesSlider->maximum(5);
-		m_antialiasingSamplesSlider->step(1);
-		m_antialiasingSamplesSlider->value(samples);
-		m_antialiasingSamplesSlider->align(FL_ALIGN_RIGHT);
-		m_antialiasingSamplesSlider->callback(cb_antialiasingSamples);
-		
+	// install slider antialising samples
+	m_antialiasingSamplesSlider = new Fl_Value_Slider(10, 255, 180, 20, "Number of sup-pixel");
+	m_antialiasingSamplesSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_antialiasingSamplesSlider->type(FL_HOR_NICE_SLIDER);
+	m_antialiasingSamplesSlider->labelfont(FL_COURIER);
+	m_antialiasingSamplesSlider->labelsize(12);
+	m_antialiasingSamplesSlider->minimum(1);
+	m_antialiasingSamplesSlider->maximum(5);
+	m_antialiasingSamplesSlider->step(1);
+	m_antialiasingSamplesSlider->value(samples);
+	m_antialiasingSamplesSlider->align(FL_ALIGN_RIGHT);
+	m_antialiasingSamplesSlider->callback(cb_antialiasingSamples);
+	
 
-		m_renderButton = new Fl_Button(240, 27, 70, 25, "&Render");
-		m_renderButton->user_data((void*)(this));
-		m_renderButton->callback(cb_render);
+	m_renderButton = new Fl_Button(240, 27, 70, 25, "&Render");
+	m_renderButton->user_data((void*)(this));
+	m_renderButton->callback(cb_render);
 
-		m_stopButton = new Fl_Button(240, 55, 70, 25, "&Stop");
-		m_stopButton->user_data((void*)(this));
-		m_stopButton->callback(cb_stop);
+	m_stopButton = new Fl_Button(240, 55, 70, 25, "&Stop");
+	m_stopButton->user_data((void*)(this));
+	m_stopButton->callback(cb_stop);
 
-		m_mainWindow->callback(cb_exit2);
-		m_mainWindow->when(FL_HIDE);
-    m_mainWindow->end();
+	// install slider threshold
+	m_thresSlider = new Fl_Value_Slider(10, 205, 180, 20, "Threshold");
+	m_thresSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_thresSlider->type(FL_HOR_NICE_SLIDER);
+	m_thresSlider->labelfont(FL_COURIER);
+	m_thresSlider->labelsize(12);
+	m_thresSlider->minimum(0.00);
+	m_thresSlider->maximum(1.00);
+	m_thresSlider->step(0.01);
+	m_thresSlider->value(m_dThreshold);
+	m_thresSlider->align(FL_ALIGN_RIGHT);
+	m_thresSlider->callback(cb_thresSlides);
+
+
+	m_EnableBackgroundButton = new Fl_Check_Button(10, 230, 117, 25, "&Background");
+	m_EnableBackgroundButton->value(m_bEnableBackground);
+	m_EnableBackgroundButton->user_data((void*)(this));
+	m_EnableBackgroundButton->callback(cb_enable_background);
+	m_EnableBackgroundButton->deactivate();
+
+	m_mainWindow->callback(cb_exit2);
+	m_mainWindow->when(FL_HIDE);
+    	m_mainWindow->end();
 
 	// image view
 	m_traceGlWindow = new TraceGLWindow(100, 150, m_nSize, m_nSize, "Rendered Image");

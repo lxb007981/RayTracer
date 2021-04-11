@@ -404,6 +404,12 @@ inline bool operator !=(const vec3f& a, const vec3f& b)
 	return !( a == b );
 }
 
+inline bool operator <(const vec3f& a, const vec3f& b)
+{
+	return a.n[0] < b.n[0] && a.n[1] < b.n[1] && a.n[2] < b.n[2];
+}
+
+
 inline ostream& operator <<( ostream& os, const vec3f& v )
 {
 	return os << v.n[0] << " " << v.n[1] << " " << v.n[2];

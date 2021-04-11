@@ -10,6 +10,7 @@
 #include "fileio/parse.h"
 #include "ui/TraceUI.h"
 #include <stdlib.h>
+#include "fileio/bitmap.h"
 
 extern TraceUI* traceUI;
 // Trace a top-level ray through normalized window coordinates (x,y)
@@ -20,7 +21,8 @@ vec3f RayTracer::trace( Scene *scene, double x, double y )
 {
     ray r( vec3f(0,0,0), vec3f(0,0,0) );
     scene->getCamera()->rayThrough( x,y,r );
-	return traceRay( scene, r, vec3f(1.0,1.0,1.0), 0 , 1.0).clamp();
+	double threshold = traceUI->getThreshold();
+	return traceRay( scene, r, vec3f(threshold, threshold, threshold), 0 , 1.0).clamp();
 }
 
 // Do recursive ray tracing!  You'll want to insert a lot of code here
@@ -35,7 +37,7 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 
 		const Material& m = i.getMaterial();
 		vec3f color = m.shade(scene, r, i);
-		if (depth >= traceUI->getDepth()) {
+		if (depth >= traceUI->getDepth() || color < thresh) {
 			return color;
 		}
 		vec3f currentP = r.at(i.t);
@@ -91,8 +93,25 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 		// No intersection.  This ray travels to infinity, so we color
 		// it according to the background color, which in this (simple) case
 		// is just black.
-
-		return vec3f( 0.0, 0.0, 0.0 );
+		
+		if (traceUI->getEnableBackground() && background)
+		{
+			Camera* camera = scene->getCamera();
+			vec3f u = camera->getU();
+			vec3f v = camera->getV();
+			vec3f look = camera->getLook();
+			vec3f direction = r.getDirection();
+			double z = direction * look;	//projection
+			double x = direction * u / z;
+			double y = direction * v / z;
+			x += 0.5;
+			y += 0.5;
+			return getBackgroundPixel(x, y);
+		}
+		else
+		{ 
+			return vec3f(0.0, 0.0, 0.0); 
+		}
 	}
 }
 
@@ -105,6 +124,9 @@ RayTracer::RayTracer()
 	superSample = false;
 	jitter = false;
 	samples = 1;
+	background = NULL;
+	background_width = -1;
+	background_height = -1;
 	m_bSceneLoaded = false;
 }
 
@@ -130,6 +152,40 @@ double RayTracer::aspectRatio()
 bool RayTracer::sceneLoaded()
 {
 	return m_bSceneLoaded;
+}
+
+void RayTracer::loadBackground(char* iname)
+{
+	unsigned char* data = NULL;
+	data = readBMP(iname, background_width, background_height);
+	if (data) {
+		if (background) delete[] background;
+		background = data;
+	}
+}
+
+vec3f RayTracer::getBackgroundPixel(double x, double y) {
+// x, y vary from 0 to 1
+	int xCoord = int(x * background_width);
+	int yCoord = int(y * background_height);
+
+	if (xCoord < 0) {
+		xCoord = 0;
+	}
+	if (xCoord > background_width) {
+		xCoord = background_width;
+	}
+	if (yCoord < 0) {
+		yCoord = 0;
+	}
+	if (yCoord > background_height) {
+		yCoord = background_height;
+	}
+
+	double r = background[(yCoord * background_width + xCoord) * 3];
+	double g = background[(yCoord * background_width + xCoord) * 3 + 1];
+	double b = background[(yCoord * background_width + xCoord) * 3 + 2];
+	return vec3f(r, g, b) / 255;
 }
 
 bool RayTracer::loadScene( char* fn )
