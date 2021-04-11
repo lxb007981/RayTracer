@@ -24,7 +24,8 @@ public:
 	bool loadScene( char* fn );
 	bool sceneLoaded();
 	void setDistAtteCoeff(double constant, double linear, double quadratic);
-	void setambientCoeff(double ambientCoeff);
+	void setAmbientCoeff(double ambientCoeff);
+	void setLightDistance(double distanceScale);
 
 private:
 	unsigned char *buffer;

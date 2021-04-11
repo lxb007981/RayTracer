@@ -52,6 +52,7 @@ private:
 	double		linearAttenuationCoeff;
 	double		quadraticAttenuationCoeff;
 	double      ambientCoeff;
+	double		lightDistance;
 
 // static class members
 	static Fl_Menu_Item menuitems[];
@@ -72,6 +73,7 @@ private:
 	static void cb_linearAttenuationCoeffSlides(Fl_Widget* o, void* v);
 	static void cb_quadraticAttenuationCoeffSlides(Fl_Widget* o, void* v);
 	static void cb_ambientCoeffSlides(Fl_Widget* o, void* v);
+	static void cb_scalelightDistance(Fl_Widget* o, void* v);
 
 	static void cb_render(Fl_Widget* o, void* v);
 	static void cb_stop(Fl_Widget* o, void* v);

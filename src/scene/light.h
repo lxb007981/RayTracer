@@ -12,12 +12,15 @@ public:
 	virtual vec3f getColor( const vec3f& P ) const = 0;
 	virtual vec3f getDirection( const vec3f& P ) const = 0;
 	virtual void setDistAtteCoeff(double constant, double linear, double quadratic) = 0;
+	void	setDistanceScale(double scale) { distanceScale = scale; }
+	
 
 protected:
 	Light( Scene *scene, const vec3f& col )
-		: SceneElement( scene ), color( col ) {}
+		: SceneElement( scene ), color( col ), distanceScale(1.0) {}
 
 	vec3f 		color;
+	double		distanceScale;
 };
 
 class DirectionalLight

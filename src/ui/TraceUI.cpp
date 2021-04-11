@@ -117,7 +117,13 @@ void TraceUI::cb_ambientCoeffSlides(Fl_Widget* o, void* v)
 {
 	TraceUI* pUI = (TraceUI*)(o->user_data());
 	pUI->ambientCoeff = float(((Fl_Slider*)o)->value());
-	pUI->raytracer->setambientCoeff(pUI->ambientCoeff);
+	pUI->raytracer->setAmbientCoeff(pUI->ambientCoeff);
+}
+
+void TraceUI::cb_scalelightDistance(Fl_Widget* o, void* v) {
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->lightDistance = float(((Fl_Slider*)o)->value());
+	pUI->raytracer->setLightDistance(pUI->lightDistance);
 }
 
 void TraceUI::cb_render(Fl_Widget* o, void* v)
@@ -245,7 +251,8 @@ TraceUI::TraceUI() {
 	constantAttenuationCoeff = 0.25;
 	linearAttenuationCoeff = 0.25;
 	quadraticAttenuationCoeff = 0.5;
-	ambientCoeff = 0.2;
+	ambientCoeff = 1.0;
+	lightDistance = 1.0;
 
 	m_mainWindow = new Fl_Window(100, 40, 400, 400, "Ray <Not Loaded>");
 		m_mainWindow->user_data((void*)(this));	// record self to be used by static callback functions
@@ -317,6 +324,32 @@ TraceUI::TraceUI() {
 		m_depthSlider->value(quadraticAttenuationCoeff);
 		m_depthSlider->align(FL_ALIGN_RIGHT);
 		m_depthSlider->callback(cb_quadraticAttenuationCoeffSlides);
+
+		// install slider ambient coeff
+		m_depthSlider = new Fl_Value_Slider(10, 155, 180, 20, "Ambient Scale");
+		m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_depthSlider->type(FL_HOR_NICE_SLIDER);
+		m_depthSlider->labelfont(FL_COURIER);
+		m_depthSlider->labelsize(12);
+		m_depthSlider->minimum(0.0);
+		m_depthSlider->maximum(1.0);
+		m_depthSlider->step(0.01);
+		m_depthSlider->value(ambientCoeff);
+		m_depthSlider->align(FL_ALIGN_RIGHT);
+		m_depthSlider->callback(cb_ambientCoeffSlides);
+
+		// install slider light scale
+		m_depthSlider = new Fl_Value_Slider(10, 180, 180, 20, "Light Distance Scale");
+		m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_depthSlider->type(FL_HOR_NICE_SLIDER);
+		m_depthSlider->labelfont(FL_COURIER);
+		m_depthSlider->labelsize(12);
+		m_depthSlider->minimum(0.0);
+		m_depthSlider->maximum(5.0);
+		m_depthSlider->step(0.01);
+		m_depthSlider->value(lightDistance);
+		m_depthSlider->align(FL_ALIGN_RIGHT);
+		m_depthSlider->callback(cb_scalelightDistance);
 
 
 		m_renderButton = new Fl_Button(240, 27, 70, 25, "&Render");

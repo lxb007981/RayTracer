@@ -211,6 +211,12 @@ void RayTracer::setDistAtteCoeff(double constant, double linear, double quadrati
 	scene->setDistAtteCoeff(constant, linear, quadratic);
 }
 
-void RayTracer::setambientCoeff(double ambientCoeff) {
-	return;
+void RayTracer::setLightDistance(double distanceScale) {
+	if (!m_bSceneLoaded) { return; }
+	scene->setLightDistance(distanceScale);
+}
+
+void RayTracer::setAmbientCoeff(double ambientCoeff) {
+	if (!m_bSceneLoaded) { return; }
+	scene->setAmbientCoeff(ambientCoeff);
 }
