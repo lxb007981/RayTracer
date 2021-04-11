@@ -337,7 +337,6 @@ TraceUI::TraceUI() {
 	m_nDepth = 0;
 	m_nSize = 150;
 	m_dThreshold = 0.00;
-	m_mainWindow = new Fl_Window(100, 40, 400, 400, "Ray <Not Loaded>");
 	constantAttenuationCoeff = 0.25;
 	linearAttenuationCoeff = 0.25;
 	quadraticAttenuationCoeff = 0.5;
@@ -359,8 +358,8 @@ TraceUI::TraceUI() {
 	m_depthSlider = new Fl_Value_Slider(10, 30, 180, 20, "Depth");
 	m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
 	m_depthSlider->type(FL_HOR_NICE_SLIDER);
-m_depthSlider->labelfont(FL_COURIER);
-m_depthSlider->labelsize(12);
+	m_depthSlider->labelfont(FL_COURIER);
+	m_depthSlider->labelsize(12);
 	m_depthSlider->minimum(0);
 	m_depthSlider->maximum(10);
 	m_depthSlider->step(1);
@@ -446,47 +445,6 @@ m_sizeSlider->labelsize(12);
 	m_lightDistanceScaleSlider->align(FL_ALIGN_RIGHT);
 	m_lightDistanceScaleSlider->callback(cb_scalelightDistance);
 
-	// install antialiasing gadets
-	m_superSampleLightButton = new Fl_Light_Button(10, 230, 110, 25, "Super Sample");
-	m_superSampleLightButton->user_data((void*)(this));
-	m_superSampleLightButton->labelfont(FL_COURIER);
-	m_superSampleLightButton->labelsize(12);
-	m_superSampleLightButton->callback(cb_superSample);
-
-	m_adaptiveSuperLightButton = new Fl_Light_Button(130, 230, 110, 25, "Adapt Super");
-	m_adaptiveSuperLightButton->user_data((void*)(this));
-	m_adaptiveSuperLightButton->labelfont(FL_COURIER);
-	m_adaptiveSuperLightButton->labelsize(12);
-	m_adaptiveSuperLightButton->callback(cb_adaptiveSuper);
-
-	m_jitterLightButton = new Fl_Light_Button(250, 230, 60, 25, "Jitter");
-	m_jitterLightButton->user_data((void*)(this));
-	m_jitterLightButton->labelfont(FL_COURIER);
-	m_jitterLightButton->labelsize(12);
-	m_jitterLightButton->callback(cb_jitter);
-
-	// install slider antialising samples
-	m_antialiasingSamplesSlider = new Fl_Value_Slider(10, 255, 180, 20, "Number of sup-pixel");
-	m_antialiasingSamplesSlider->user_data((void*)(this));	// record self to be used by static callback functions
-	m_antialiasingSamplesSlider->type(FL_HOR_NICE_SLIDER);
-	m_antialiasingSamplesSlider->labelfont(FL_COURIER);
-	m_antialiasingSamplesSlider->labelsize(12);
-	m_antialiasingSamplesSlider->minimum(1);
-	m_antialiasingSamplesSlider->maximum(5);
-	m_antialiasingSamplesSlider->step(1);
-	m_antialiasingSamplesSlider->value(samples);
-	m_antialiasingSamplesSlider->align(FL_ALIGN_RIGHT);
-	m_antialiasingSamplesSlider->callback(cb_antialiasingSamples);
-	
-
-	m_renderButton = new Fl_Button(240, 27, 70, 25, "&Render");
-	m_renderButton->user_data((void*)(this));
-	m_renderButton->callback(cb_render);
-
-	m_stopButton = new Fl_Button(240, 55, 70, 25, "&Stop");
-	m_stopButton->user_data((void*)(this));
-	m_stopButton->callback(cb_stop);
-
 	// install slider threshold
 	m_thresSlider = new Fl_Value_Slider(10, 205, 180, 20, "Threshold");
 	m_thresSlider->user_data((void*)(this));	// record self to be used by static callback functions
@@ -507,9 +465,50 @@ m_sizeSlider->labelsize(12);
 	m_EnableBackgroundButton->callback(cb_enable_background);
 	m_EnableBackgroundButton->deactivate();
 
+	// install antialiasing gadets
+	m_superSampleLightButton = new Fl_Light_Button(10, 255, 110, 25, "Super Sample");
+	m_superSampleLightButton->user_data((void*)(this));
+	m_superSampleLightButton->labelfont(FL_COURIER);
+	m_superSampleLightButton->labelsize(12);
+	m_superSampleLightButton->callback(cb_superSample);
+
+	m_adaptiveSuperLightButton = new Fl_Light_Button(130, 255, 110, 25, "Adapt Super");
+	m_adaptiveSuperLightButton->user_data((void*)(this));
+	m_adaptiveSuperLightButton->labelfont(FL_COURIER);
+	m_adaptiveSuperLightButton->labelsize(12);
+	m_adaptiveSuperLightButton->callback(cb_adaptiveSuper);
+
+	m_jitterLightButton = new Fl_Light_Button(250, 255, 60, 25, "Jitter");
+	m_jitterLightButton->user_data((void*)(this));
+	m_jitterLightButton->labelfont(FL_COURIER);
+	m_jitterLightButton->labelsize(12);
+	m_jitterLightButton->callback(cb_jitter);
+
+	// install slider antialising samples
+	m_antialiasingSamplesSlider = new Fl_Value_Slider(10, 280, 180, 20, "Number of sup-pixel");
+	m_antialiasingSamplesSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_antialiasingSamplesSlider->type(FL_HOR_NICE_SLIDER);
+	m_antialiasingSamplesSlider->labelfont(FL_COURIER);
+	m_antialiasingSamplesSlider->labelsize(12);
+	m_antialiasingSamplesSlider->minimum(1);
+	m_antialiasingSamplesSlider->maximum(5);
+	m_antialiasingSamplesSlider->step(1);
+	m_antialiasingSamplesSlider->value(samples);
+	m_antialiasingSamplesSlider->align(FL_ALIGN_RIGHT);
+	m_antialiasingSamplesSlider->callback(cb_antialiasingSamples);
+	
+
+	m_renderButton = new Fl_Button(240, 27, 70, 25, "&Render");
+	m_renderButton->user_data((void*)(this));
+	m_renderButton->callback(cb_render);
+
+	m_stopButton = new Fl_Button(240, 55, 70, 25, "&Stop");
+	m_stopButton->user_data((void*)(this));
+	m_stopButton->callback(cb_stop);
+
 	m_mainWindow->callback(cb_exit2);
 	m_mainWindow->when(FL_HIDE);
-    	m_mainWindow->end();
+    m_mainWindow->end();
 
 	// image view
 	m_traceGlWindow = new TraceGLWindow(100, 150, m_nSize, m_nSize, "Rendered Image");
