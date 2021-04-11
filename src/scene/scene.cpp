@@ -199,3 +199,29 @@ void Scene::initScene()
 			nonboundedobjects.push_back(*j);
 	}
 }
+
+void Scene::setDistAtteCoeff(double constant, double linear, double quadratic)
+{
+	if (lights.size() == 0) {
+		return;
+	}
+	liter l;
+	for (l = lights.begin(); l != lights.end(); ++l) {
+		(*l)->setDistAtteCoeff(constant, linear, quadratic);
+	}
+}
+
+void Scene::setLightDistance(double scale)
+{
+	if (lights.size() == 0) {
+		return;
+	}
+	liter l;
+	for (l = lights.begin(); l != lights.end(); ++l) {
+		(*l)->setDistanceScale(scale);
+	}
+}
+
+void Scene::setAmbientCoeff(double val) {
+	ambientCoeff = val;
+}

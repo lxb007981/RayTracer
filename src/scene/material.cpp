@@ -22,6 +22,9 @@ vec3f Material::shade( Scene *scene, const ray& r, const isect& i ) const
 	vec3f one = vec3f(1, 1, 1);
 	vec3f opacity = one - kt;
 
+	// verified that material is loaded correctly.
+	//printf("kd [%.3f %.3f %.3f] ks [%.3f %.3f %.3f] shine %.3f\n", kd[0], kd[1], kd[2], ks[0], ks[1], ks[2], shininess);
+
 	color += prod(opacity, prod(ka, scene->getAmbientLight()));
 
 	vec3f N = i.N;

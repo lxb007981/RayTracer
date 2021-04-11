@@ -41,12 +41,17 @@ vec3f DirectionalLight::getDirection( const vec3f& P ) const
 	return -orientation;
 }
 
+void DirectionalLight::setDistAtteCoeff(double constant, double linear, double quadratic)
+{
+	return;
+}
+
 double PointLight::distanceAttenuation( const vec3f& P ) const
 {
 	// YOUR CODE HERE
 	double dSquare = vec3f(P - position).length_squared();
-	double d = sqrt(dSquare);
-	double attenuation = constantAttenuationCoeff + linearAttenuationCoeff * d + quadraticAttenuationCoeff * dSquare;
+	double d = sqrt(dSquare) ;
+	double attenuation = constantAttenuationCoeff + linearAttenuationCoeff * d * distanceScale + quadraticAttenuationCoeff * dSquare * pow(distanceScale,2);
 	// You'll need to modify this method to attenuate the intensity 
 	// of the light based on the distance between the source and the 
 	// point P.  For now, I assume no attenuation and just return 1.0
@@ -102,3 +107,4 @@ vec3f PointLight::shadowAttenuation(const vec3f& P) const
 	}
 	return res;
 }
+

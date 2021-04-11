@@ -29,6 +29,13 @@ public:
 	Fl_Slider*			m_sizeSlider;
 	Fl_Slider*			m_depthSlider;
 	Fl_Slider*			m_thresSlider;
+	Fl_Slider*			m_constantAttenuationSlider;
+	Fl_Slider*			m_linearAttenuationSlider;
+	Fl_Slider*			m_quadraticAttenuationSlider;
+	Fl_Slider*			m_ambientSlider;
+	Fl_Slider*			m_lightDistanceScaleSlider;
+
+
 	Fl_Button*			m_renderButton;
 	Fl_Button*			m_stopButton;
 	Fl_Check_Button*	m_EnableBackgroundButton;
@@ -52,6 +59,13 @@ private:
 	int			m_nDepth;
 	double		m_dThreshold;
 	bool		m_bEnableBackground;
+
+	double		constantAttenuationCoeff;
+	double		linearAttenuationCoeff;
+	double		quadraticAttenuationCoeff;
+	double      ambientCoeff;
+	double		lightDistance;
+
 // static class members
 	static Fl_Menu_Item menuitems[];
 
@@ -69,6 +83,12 @@ private:
 	static void cb_sizeSlides(Fl_Widget* o, void* v);
 	static void cb_depthSlides(Fl_Widget* o, void* v);
 	static void cb_thresSlides(Fl_Widget* o, void* v);
+
+	static void cb_constantAttenuationCoeffSlides(Fl_Widget* o, void* v);
+	static void cb_linearAttenuationCoeffSlides(Fl_Widget* o, void* v);
+	static void cb_quadraticAttenuationCoeffSlides(Fl_Widget* o, void* v);
+	static void cb_ambientCoeffSlides(Fl_Widget* o, void* v);
+	static void cb_scalelightDistance(Fl_Widget* o, void* v);
 
 	static void cb_render(Fl_Widget* o, void* v);
 	static void cb_stop(Fl_Widget* o, void* v);

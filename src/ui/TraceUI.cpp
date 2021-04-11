@@ -116,6 +116,40 @@ void TraceUI::cb_thresSlides(Fl_Widget* o, void* v)
 	pUI->m_dThreshold = int(((Fl_Slider*)o)->value());
 }
 
+void TraceUI::cb_constantAttenuationCoeffSlides(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->constantAttenuationCoeff = float(((Fl_Slider*)o)->value());
+	pUI->raytracer->setDistAtteCoeff(pUI->constantAttenuationCoeff, pUI->linearAttenuationCoeff, pUI->quadraticAttenuationCoeff);
+}
+
+void TraceUI::cb_linearAttenuationCoeffSlides(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->linearAttenuationCoeff = float(((Fl_Slider*)o)->value());
+	pUI->raytracer->setDistAtteCoeff(pUI->constantAttenuationCoeff, pUI->linearAttenuationCoeff, pUI->quadraticAttenuationCoeff);
+}
+
+void TraceUI::cb_quadraticAttenuationCoeffSlides(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->quadraticAttenuationCoeff = float(((Fl_Slider*)o)->value());
+	pUI->raytracer->setDistAtteCoeff(pUI->constantAttenuationCoeff, pUI->linearAttenuationCoeff, pUI->quadraticAttenuationCoeff);
+}
+
+void TraceUI::cb_ambientCoeffSlides(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->ambientCoeff = float(((Fl_Slider*)o)->value());
+	pUI->raytracer->setAmbientCoeff(pUI->ambientCoeff);
+}
+
+void TraceUI::cb_scalelightDistance(Fl_Widget* o, void* v) {
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->lightDistance = float(((Fl_Slider*)o)->value());
+	pUI->raytracer->setLightDistance(pUI->lightDistance);
+}
+
 void TraceUI::cb_render(Fl_Widget* o, void* v)
 {
 	char buffer[256];
@@ -250,7 +284,12 @@ TraceUI::TraceUI() {
 	m_nDepth = 0;
 	m_nSize = 150;
 	m_dThreshold = 0.00;
-	m_mainWindow = new Fl_Window(100, 40, 320, 200, "Ray <Not Loaded>");
+	m_mainWindow = new Fl_Window(100, 40, 400, 400, "Ray <Not Loaded>");
+	constantAttenuationCoeff = 0.25;
+	linearAttenuationCoeff = 0.25;
+	quadraticAttenuationCoeff = 0.5;
+	ambientCoeff = 1.0;
+	lightDistance = 1.0;
 		m_mainWindow->user_data((void*)(this));	// record self to be used by static callback functions
 		// install menu bar
 		m_menubar = new Fl_Menu_Bar(0, 0, 320, 25);
@@ -281,6 +320,72 @@ TraceUI::TraceUI() {
 		m_sizeSlider->value(m_nSize);
 		m_sizeSlider->align(FL_ALIGN_RIGHT);
 		m_sizeSlider->callback(cb_sizeSlides);
+
+		// install slider constant attenuation
+		m_constantAttenuationSlider = new Fl_Value_Slider(10, 80, 180, 20, "Attenuation, Constant");
+		m_constantAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_constantAttenuationSlider->type(FL_HOR_NICE_SLIDER);
+		m_constantAttenuationSlider->labelfont(FL_COURIER);
+		m_constantAttenuationSlider->labelsize(12);
+		m_constantAttenuationSlider->minimum(0.0);
+		m_constantAttenuationSlider->maximum(1.0);
+		m_constantAttenuationSlider->step(0.01);
+		m_constantAttenuationSlider->value(constantAttenuationCoeff);
+		m_constantAttenuationSlider->align(FL_ALIGN_RIGHT);
+		m_constantAttenuationSlider->callback(cb_constantAttenuationCoeffSlides);
+
+		// install slider linear attenuation
+		m_linearAttenuationSlider = new Fl_Value_Slider(10, 105, 180, 20, "Attenuation, Linear");
+		m_linearAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_linearAttenuationSlider->type(FL_HOR_NICE_SLIDER);
+		m_linearAttenuationSlider->labelfont(FL_COURIER);
+		m_linearAttenuationSlider->labelsize(12);
+		m_linearAttenuationSlider->minimum(0.0);
+		m_linearAttenuationSlider->maximum(1.0);
+		m_linearAttenuationSlider->step(0.01);
+		m_linearAttenuationSlider->value(linearAttenuationCoeff);
+		m_linearAttenuationSlider->align(FL_ALIGN_RIGHT);
+		m_linearAttenuationSlider->callback(cb_linearAttenuationCoeffSlides);
+
+		// install slider quadratic attenuation
+		m_quadraticAttenuationSlider = new Fl_Value_Slider(10, 130, 180, 20, "Attenuation, Quadratic");
+		m_quadraticAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_quadraticAttenuationSlider->type(FL_HOR_NICE_SLIDER);
+		m_quadraticAttenuationSlider->labelfont(FL_COURIER);
+		m_quadraticAttenuationSlider->labelsize(12);
+		m_quadraticAttenuationSlider->minimum(0.0);
+		m_quadraticAttenuationSlider->maximum(1.0);
+		m_quadraticAttenuationSlider->step(0.01);
+		m_quadraticAttenuationSlider->value(quadraticAttenuationCoeff);
+		m_quadraticAttenuationSlider->align(FL_ALIGN_RIGHT);
+		m_quadraticAttenuationSlider->callback(cb_quadraticAttenuationCoeffSlides);
+
+		// install slider ambient coeff
+		m_ambientSlider = new Fl_Value_Slider(10, 155, 180, 20, "Ambient Scale");
+		m_ambientSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_ambientSlider->type(FL_HOR_NICE_SLIDER);
+		m_ambientSlider->labelfont(FL_COURIER);
+		m_ambientSlider->labelsize(12);
+		m_ambientSlider->minimum(0.0);
+		m_ambientSlider->maximum(1.0);
+		m_ambientSlider->step(0.01);
+		m_ambientSlider->value(ambientCoeff);
+		m_ambientSlider->align(FL_ALIGN_RIGHT);
+		m_ambientSlider->callback(cb_ambientCoeffSlides);
+
+		// install slider light scale
+		m_lightDistanceScaleSlider = new Fl_Value_Slider(10, 180, 180, 20, "Light Distance Scale");
+		m_lightDistanceScaleSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_lightDistanceScaleSlider->type(FL_HOR_NICE_SLIDER);
+		m_lightDistanceScaleSlider->labelfont(FL_COURIER);
+		m_lightDistanceScaleSlider->labelsize(12);
+		m_lightDistanceScaleSlider->minimum(0.0);
+		m_lightDistanceScaleSlider->maximum(1.0);
+		m_lightDistanceScaleSlider->step(0.01);
+		m_lightDistanceScaleSlider->value(lightDistance);
+		m_lightDistanceScaleSlider->align(FL_ALIGN_RIGHT);
+		m_lightDistanceScaleSlider->callback(cb_scalelightDistance);
+
 
 		m_renderButton = new Fl_Button(240, 27, 70, 25, "&Render");
 		m_renderButton->user_data((void*)(this));

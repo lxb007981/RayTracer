@@ -23,8 +23,10 @@ public:
 
 	void loadBackground(char* iname);
 	bool loadScene( char* fn );
-
 	bool sceneLoaded();
+	void setDistAtteCoeff(double constant, double linear, double quadratic);
+	void setAmbientCoeff(double ambientCoeff);
+	void setLightDistance(double distanceScale);
 
 
 private:

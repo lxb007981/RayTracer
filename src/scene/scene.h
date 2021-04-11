@@ -251,7 +251,7 @@ public:
 
 public:
 	Scene() 
-		: transformRoot(), objects(), lights() {}
+		: transformRoot(), objects(), lights(), ambientCoeff(1.0) {}
 	virtual ~Scene();
 
 	void add( Geometry* obj )
@@ -263,10 +263,14 @@ public:
 	{ lights.push_back( light ); }
 
 	vec3f getAmbientLight() const 
-	{ return ambientLight; }
+	{ return (ambientCoeff*ambientLight).clamp(); }
 
 	void setAmbientLight(const vec3f& al)
 	{ ambientLight = al.clamp(); }
+
+	void setDistAtteCoeff(double constant, double linear, double quadratic);
+	void setLightDistance(double distanceScale);
+	void setAmbientCoeff(double ambientCoeff);
 
 	bool intersect( const ray& r, isect& i ) const;
 	void initScene();
@@ -285,6 +289,7 @@ private:
     list<Light*> lights;
 	vec3f ambientLight;
     Camera camera;
+	double ambientCoeff;
 	
 	// Each object in the scene, provided that it has hasBoundingBoxCapability(),
 	// must fall within this bounding box.  Objects that don't have hasBoundingBoxCapability()

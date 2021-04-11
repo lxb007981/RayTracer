@@ -11,12 +11,16 @@ public:
 	virtual double distanceAttenuation( const vec3f& P ) const = 0;
 	virtual vec3f getColor( const vec3f& P ) const = 0;
 	virtual vec3f getDirection( const vec3f& P ) const = 0;
+	virtual void setDistAtteCoeff(double constant, double linear, double quadratic) = 0;
+	void	setDistanceScale(double scale) { distanceScale = scale; }
+	
 
 protected:
 	Light( Scene *scene, const vec3f& col )
-		: SceneElement( scene ), color( col ) {}
+		: SceneElement( scene ), color( col ), distanceScale(1.0) {}
 
 	vec3f 		color;
+	double		distanceScale;
 };
 
 class DirectionalLight
@@ -29,27 +33,29 @@ public:
 	virtual double distanceAttenuation( const vec3f& P ) const;
 	virtual vec3f getColor( const vec3f& P ) const;
 	virtual vec3f getDirection( const vec3f& P ) const;
+	
 
 protected:
 	vec3f 		orientation;
+	virtual void setDistAtteCoeff(double constant, double linear, double quadratic);
 };
 
 class PointLight
 	: public Light
 {
 public:
-	PointLight( Scene *scene, const vec3f& pos, const vec3f& color )
+	PointLight( Scene *scene, const vec3f& pos, const vec3f& color, double constant = 0.0, double linear= 0.0, double quadratic = 0.0)
 		: Light( scene, color ), 
 		position( pos ),
-		constantAttenuationCoeff(0.0),
-		linearAttenuationCoeff(0.0),
-		quadraticAttenuationCoeff(0.0)
+		constantAttenuationCoeff(constant),
+		linearAttenuationCoeff(linear),
+		quadraticAttenuationCoeff(quadratic)
 	{}
 	virtual vec3f shadowAttenuation(const vec3f& P) const;
 	virtual double distanceAttenuation( const vec3f& P ) const;
 	virtual vec3f getColor( const vec3f& P ) const;
 	virtual vec3f getDirection( const vec3f& P ) const;
-	void setDistAtteCoeff(double constant, double linear, double quadratic);
+	virtual void setDistAtteCoeff(double constant, double linear, double quadratic);
 
 protected:
 	vec3f position;
