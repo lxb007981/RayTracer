@@ -28,6 +28,12 @@ public:
 
 	Fl_Slider*			m_sizeSlider;
 	Fl_Slider*			m_depthSlider;
+	Fl_Slider*			m_constantAttenuationSlider;
+	Fl_Slider*			m_linearAttenuationSlider;
+	Fl_Slider*			m_quadraticAttenuationSlider;
+	Fl_Slider*			m_ambientSlider;
+	Fl_Slider*			m_lightDistanceScaleSlider;
+
 
 	Fl_Button*			m_renderButton;
 	Fl_Button*			m_stopButton;

@@ -287,69 +287,69 @@ TraceUI::TraceUI() {
 		m_sizeSlider->callback(cb_sizeSlides);
 
 		// install slider constant attenuation
-		m_depthSlider = new Fl_Value_Slider(10, 80, 180, 20, "Attenuation, Constant");
-		m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_depthSlider->type(FL_HOR_NICE_SLIDER);
-		m_depthSlider->labelfont(FL_COURIER);
-		m_depthSlider->labelsize(12);
-		m_depthSlider->minimum(0.0);
-		m_depthSlider->maximum(1.0);
-		m_depthSlider->step(0.01);
-		m_depthSlider->value(constantAttenuationCoeff);
-		m_depthSlider->align(FL_ALIGN_RIGHT);
-		m_depthSlider->callback(cb_constantAttenuationCoeffSlides);
+		m_constantAttenuationSlider = new Fl_Value_Slider(10, 80, 180, 20, "Attenuation, Constant");
+		m_constantAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_constantAttenuationSlider->type(FL_HOR_NICE_SLIDER);
+		m_constantAttenuationSlider->labelfont(FL_COURIER);
+		m_constantAttenuationSlider->labelsize(12);
+		m_constantAttenuationSlider->minimum(0.0);
+		m_constantAttenuationSlider->maximum(1.0);
+		m_constantAttenuationSlider->step(0.01);
+		m_constantAttenuationSlider->value(constantAttenuationCoeff);
+		m_constantAttenuationSlider->align(FL_ALIGN_RIGHT);
+		m_constantAttenuationSlider->callback(cb_constantAttenuationCoeffSlides);
 
 		// install slider linear attenuation
-		m_depthSlider = new Fl_Value_Slider(10, 105, 180, 20, "Attenuation, Linear");
-		m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_depthSlider->type(FL_HOR_NICE_SLIDER);
-		m_depthSlider->labelfont(FL_COURIER);
-		m_depthSlider->labelsize(12);
-		m_depthSlider->minimum(0.0);
-		m_depthSlider->maximum(1.0);
-		m_depthSlider->step(0.01);
-		m_depthSlider->value(linearAttenuationCoeff);
-		m_depthSlider->align(FL_ALIGN_RIGHT);
-		m_depthSlider->callback(cb_linearAttenuationCoeffSlides);
+		m_linearAttenuationSlider = new Fl_Value_Slider(10, 105, 180, 20, "Attenuation, Linear");
+		m_linearAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_linearAttenuationSlider->type(FL_HOR_NICE_SLIDER);
+		m_linearAttenuationSlider->labelfont(FL_COURIER);
+		m_linearAttenuationSlider->labelsize(12);
+		m_linearAttenuationSlider->minimum(0.0);
+		m_linearAttenuationSlider->maximum(1.0);
+		m_linearAttenuationSlider->step(0.01);
+		m_linearAttenuationSlider->value(linearAttenuationCoeff);
+		m_linearAttenuationSlider->align(FL_ALIGN_RIGHT);
+		m_linearAttenuationSlider->callback(cb_linearAttenuationCoeffSlides);
 
 		// install slider quadratic attenuation
-		m_depthSlider = new Fl_Value_Slider(10, 130, 180, 20, "Attenuation, Quadratic");
-		m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_depthSlider->type(FL_HOR_NICE_SLIDER);
-		m_depthSlider->labelfont(FL_COURIER);
-		m_depthSlider->labelsize(12);
-		m_depthSlider->minimum(0.0);
-		m_depthSlider->maximum(1.0);
-		m_depthSlider->step(0.01);
-		m_depthSlider->value(quadraticAttenuationCoeff);
-		m_depthSlider->align(FL_ALIGN_RIGHT);
-		m_depthSlider->callback(cb_quadraticAttenuationCoeffSlides);
+		m_quadraticAttenuationSlider = new Fl_Value_Slider(10, 130, 180, 20, "Attenuation, Quadratic");
+		m_quadraticAttenuationSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_quadraticAttenuationSlider->type(FL_HOR_NICE_SLIDER);
+		m_quadraticAttenuationSlider->labelfont(FL_COURIER);
+		m_quadraticAttenuationSlider->labelsize(12);
+		m_quadraticAttenuationSlider->minimum(0.0);
+		m_quadraticAttenuationSlider->maximum(1.0);
+		m_quadraticAttenuationSlider->step(0.01);
+		m_quadraticAttenuationSlider->value(quadraticAttenuationCoeff);
+		m_quadraticAttenuationSlider->align(FL_ALIGN_RIGHT);
+		m_quadraticAttenuationSlider->callback(cb_quadraticAttenuationCoeffSlides);
 
 		// install slider ambient coeff
-		m_depthSlider = new Fl_Value_Slider(10, 155, 180, 20, "Ambient Scale");
-		m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_depthSlider->type(FL_HOR_NICE_SLIDER);
-		m_depthSlider->labelfont(FL_COURIER);
-		m_depthSlider->labelsize(12);
-		m_depthSlider->minimum(0.0);
-		m_depthSlider->maximum(1.0);
-		m_depthSlider->step(0.01);
-		m_depthSlider->value(ambientCoeff);
-		m_depthSlider->align(FL_ALIGN_RIGHT);
-		m_depthSlider->callback(cb_ambientCoeffSlides);
+		m_ambientSlider = new Fl_Value_Slider(10, 155, 180, 20, "Ambient Scale");
+		m_ambientSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_ambientSlider->type(FL_HOR_NICE_SLIDER);
+		m_ambientSlider->labelfont(FL_COURIER);
+		m_ambientSlider->labelsize(12);
+		m_ambientSlider->minimum(0.0);
+		m_ambientSlider->maximum(1.0);
+		m_ambientSlider->step(0.01);
+		m_ambientSlider->value(ambientCoeff);
+		m_ambientSlider->align(FL_ALIGN_RIGHT);
+		m_ambientSlider->callback(cb_ambientCoeffSlides);
 
 		// install slider light scale
-		m_depthSlider = new Fl_Value_Slider(10, 180, 180, 20, "Light Distance Scale");
-		m_depthSlider->user_data((void*)(this));	// record self to be used by static callback functions
-		m_depthSlider->type(FL_HOR_NICE_SLIDER);
-		m_depthSlider->labelfont(FL_COURIER);
-		m_depthSlider->labelsize(12);
-		m_depthSlider->minimum(0.0);
-		m_depthSlider->maximum(5.0);
-		m_depthSlider->step(0.01);
-		m_depthSlider->value(lightDistance);
-		m_depthSlider->align(FL_ALIGN_RIGHT);
-		m_depthSlider->callback(cb_scalelightDistance);
+		m_lightDistanceScaleSlider = new Fl_Value_Slider(10, 180, 180, 20, "Light Distance Scale");
+		m_lightDistanceScaleSlider->user_data((void*)(this));	// record self to be used by static callback functions
+		m_lightDistanceScaleSlider->type(FL_HOR_NICE_SLIDER);
+		m_lightDistanceScaleSlider->labelfont(FL_COURIER);
+		m_lightDistanceScaleSlider->labelsize(12);
+		m_lightDistanceScaleSlider->minimum(0.0);
+		m_lightDistanceScaleSlider->maximum(1.0);
+		m_lightDistanceScaleSlider->step(0.01);
+		m_lightDistanceScaleSlider->value(lightDistance);
+		m_lightDistanceScaleSlider->align(FL_ALIGN_RIGHT);
+		m_lightDistanceScaleSlider->callback(cb_scalelightDistance);
 
 
 		m_renderButton = new Fl_Button(240, 27, 70, 25, "&Render");
