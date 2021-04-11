@@ -292,7 +292,7 @@ TraceUI::TraceUI() {
 	lightDistance = 1.0;
 		m_mainWindow->user_data((void*)(this));	// record self to be used by static callback functions
 		// install menu bar
-		m_menubar = new Fl_Menu_Bar(0, 0, 320, 25);
+		m_menubar = new Fl_Menu_Bar(0, 0, 400, 25);
 		m_menubar->menu(menuitems);
 
 		// install slider depth
@@ -396,7 +396,7 @@ TraceUI::TraceUI() {
 		m_stopButton->callback(cb_stop);
 
 		// install slider threshold
-		m_thresSlider = new Fl_Value_Slider(10, 82, 180, 20, "Threshold");
+		m_thresSlider = new Fl_Value_Slider(10, 205, 180, 20, "Threshold");
 		m_thresSlider->user_data((void*)(this));	// record self to be used by static callback functions
 		m_thresSlider->type(FL_HOR_NICE_SLIDER);
 		m_thresSlider->labelfont(FL_COURIER);
@@ -409,7 +409,7 @@ TraceUI::TraceUI() {
 		m_thresSlider->callback(cb_thresSlides);
 
 
-		m_EnableBackgroundButton = new Fl_Check_Button(10, 111, 117, 25, "&Background");
+		m_EnableBackgroundButton = new Fl_Check_Button(10, 230, 117, 25, "&Background");
 		m_EnableBackgroundButton->value(m_bEnableBackground);
 		m_EnableBackgroundButton->user_data((void*)(this));
 		m_EnableBackgroundButton->callback(cb_enable_background);
