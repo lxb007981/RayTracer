@@ -29,6 +29,7 @@ public:
 	void setDistAtteCoeff(double constant, double linear, double quadratic);
 	void setAmbientCoeff(double ambientCoeff);
 	void setLightDistance(double distanceScale);
+	void setWarnPointGamma(int g);
 
 	void setAdaptiveSuper(bool val);
 	void setSuperSample(bool val);
@@ -36,9 +37,15 @@ public:
 	void setAntialiasingSamples(int samples);
 	vector<vec3f> antialiasPoints(int i, int j, int width, int height);
 	void adaptSquare(double x1, double y1, double x2, double y2, vector<vec3f> corners, int depth, int* total, vec3f* resultcol);
+	
+	void setSoftShadow(bool val) { softShadow = val;};
+	void setMotionBlur(bool val) { motionBlur = val; };
+	void setGlossyReflection(bool val) { glossyReflection = val; };
+	void setDepthOfField(bool val) { depthOfField = val; };
+	void setFocalLength(double val) { focalLength = val; };
+	void setApertureSize(int val) { apertureSize = val; };
 
 private:
-	vec3f getBackgroundPixel(double x, double y);
 	unsigned char *buffer;
 	unsigned char* background;
 	int buffer_width, buffer_height;
@@ -50,8 +57,16 @@ private:
 	bool adaptiveSuper;
 	bool superSample;
 	bool jitter;
+	int  gamma;
 
-	
+	bool softShadow;
+	bool motionBlur;
+	bool glossyReflection;
+	bool depthOfField;
+	double focalLength;
+	int apertureSize;
+
+	vec3f getBackgroundPixel(double x, double y);
 };
 
 #endif // __RAYTRACER_H__

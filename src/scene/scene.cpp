@@ -225,3 +225,18 @@ void Scene::setLightDistance(double scale)
 void Scene::setAmbientCoeff(double val) {
 	ambientCoeff = val;
 }
+
+void Scene::setWarnPointGamma(int g) {
+	if (lights.size() == 0) {
+		return;
+	}
+	liter l;
+	for (l = lights.begin(); l != lights.end(); ++l) {
+		if ( (*l)->getName() == 'W') {
+			// Type downcast and convert to Warn Point Light Source
+			// This should be the correct way to implement Point light source all coeefficients as well
+			// Gary was lazy so only do it here.
+			dynamic_cast<WarnPointLight*>(*l)->setGamma(g);
+		}
+	}
+}

@@ -9,6 +9,7 @@ public:
     Camera();
     void rayThrough( double x, double y, ray &r );
     void setEye( const vec3f &eye );
+    vec3f getEye() { return eye; }
     void setLook( double, double, double, double );
     void setLook( const vec3f &viewDir, const vec3f &upDir );
     void setFOV( double );
@@ -16,6 +17,7 @@ public:
     vec3f getU()            { return u; }
     vec3f getV()            { return v; }
     vec3f getLook()         { return look; }
+    vec3f getLookDirection(double x, double y);
     double getAspectRatio() { return aspectRatio; }
 private:
     mat3f m;                     // rotation matrix

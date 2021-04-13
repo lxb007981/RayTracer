@@ -528,6 +528,16 @@ static void processObject( Obj *obj, Scene *scene, mmap& materials )
 			tupleToVec( getField( child, "direction" ) ).normalize(),
 			tupleToVec( getColorField( child ) ) ) );
 	}
+	else if (name == "spot_light") {
+		if (child == NULL) {
+			throw ParseError("No info for spot_light");
+		}
+		scene->add(new SpotLight(scene,
+			tupleToVec(getField(child, "position")),
+			tupleToVec(getField(child, "direction")).normalize(),
+			tupleToVec(getField(child, "edgeplace")),
+			tupleToVec(getColorField(child))));
+	}
 	else if (name == "point_light") {
 		if (child == NULL) {
 			throw ParseError("No info for point_light");
@@ -542,7 +552,26 @@ static void processObject( Obj *obj, Scene *scene, mmap& materials )
 			tupleToVec(getField(child, "position")),
 			tupleToVec(getColorField(child)),
 			constant, linear, quadratic));
-	} else if (name=="ambient_light"){
+	}
+	else if (name == "warn_point_light") {
+		if (child == NULL) {
+			throw ParseError("No info for warn_point_light");
+		}
+		double constant = 0.0;
+		double linear = 0.0;
+		double quadratic = 0.0;
+		double	   gamma = 1;
+		maybeExtractField(child, "constant_attenuation_coeff", constant);
+		maybeExtractField(child, "linear_attenuation_coeff", linear);
+		maybeExtractField(child, "quadratic_attenuation_coeff", quadratic);
+		maybeExtractField(child, "gamma", gamma);
+		scene->add(new WarnPointLight(scene,
+			tupleToVec(getField(child, "position")),
+			tupleToVec(getField(child, "direction")),
+			tupleToVec(getColorField(child)),
+			constant, linear, quadratic, int(gamma)));
+	}
+	else if (name=="ambient_light"){
 		if (child == NULL) {
 			throw ParseError("No info for ambient_light");
 		}

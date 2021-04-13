@@ -76,3 +76,26 @@ mat4f mat4f::inverse() const	    // Gauss-Jordan elimination with partial pivoti
 	}
 	return b;
 }
+
+// return a sampled point
+vec3f sampleFromHemisphere(vec3f reflect, vec3f norm, double scatter) {
+	double a = rand() / (double)RAND_MAX;
+	double b = rand() / (double)RAND_MAX;
+	double theta = acos(pow((1 - a), scatter));
+	double phi = 2 * PI * b;
+	double x = sin(phi) * cos(theta) / 16;
+	double y = sin(phi) * sin(theta) / 16;
+	double z = cos(phi);
+	vec3f u = reflect.cross(norm);
+	vec3f v = reflect.cross(u);
+	return x * u + y * v + reflect;
+}
+
+
+vec3f samplePointsAround(vec3f point, vec3f norm, vec3f dir, double radius) {
+	double x = rand() / (double)RAND_MAX;
+	double y = rand() / (double)RAND_MAX;
+	vec3f u = dir.cross(norm);
+	vec3f v = dir.cross(u);
+	return point + x * u * radius + y * v * radius;
+}

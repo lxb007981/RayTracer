@@ -39,6 +39,14 @@ public:
 	Fl_Light_Button*	m_adaptiveSuperLightButton;
 	Fl_Light_Button*	m_jitterLightButton;
 	Fl_Slider*			m_antialiasingSamplesSlider;
+	Fl_Slider*			m_warnPointGammaSlider;
+
+	Fl_Light_Button*    m_softShadowButton;
+	Fl_Light_Button*	m_motionBlurButton;
+	Fl_Light_Button*	m_glossyReflectionButton;
+	Fl_Light_Button*	m_depthOfFieldButton;
+	Fl_Slider*			m_focalLengthSlider;
+	Fl_Slider*			m_apertureSizeSlider;
 
 	Fl_Button*			m_renderButton;
 	Fl_Button*			m_stopButton;
@@ -74,6 +82,14 @@ private:
 	bool		adaptiveSuper;
 	bool		jitter;
 	int			samples;
+	int			gamma;
+
+	bool		softShadow;
+	bool		motionBlur;
+	bool        glossyReflection;
+	bool        depthOfField;
+	double		focalLength;
+	int  		apertureSize;
 
 // static class members
 	static Fl_Menu_Item menuitems[];
@@ -99,10 +115,19 @@ private:
 	static void cb_ambientCoeffSlides(Fl_Widget* o, void* v);
 	static void cb_scalelightDistance(Fl_Widget* o, void* v);
 
-	static void TraceUI::cb_superSample(Fl_Widget* o, void* v);
-	static void TraceUI::cb_adaptiveSuper(Fl_Widget* o, void* v);
-	static void TraceUI::cb_jitter(Fl_Widget* o, void* v);
-	static void TraceUI::cb_antialiasingSamples(Fl_Widget* o, void* v);
+	static void cb_superSample(Fl_Widget* o, void* v);
+	static void cb_adaptiveSuper(Fl_Widget* o, void* v);
+	static void cb_jitter(Fl_Widget* o, void* v);
+	static void cb_antialiasingSamples(Fl_Widget* o, void* v);
+	static void cb_warnPointGamma(Fl_Widget* o, void* v);
+
+	static void cb_softShadow(Fl_Widget* o, void* v);
+	static void cb_motionBlur(Fl_Widget* o, void* v);
+	static void cb_glossyReflection(Fl_Widget* o, void* v);
+	static void cb_depthOfField(Fl_Widget* o, void* v);
+	static void cb_focalLength(Fl_Widget* o, void* v);
+	static void cb_apertureSize(Fl_Widget* o, void* v);
+
 
 	static void cb_render(Fl_Widget* o, void* v);
 	static void cb_stop(Fl_Widget* o, void* v);

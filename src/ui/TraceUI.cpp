@@ -201,6 +201,55 @@ void TraceUI::cb_antialiasingSamples(Fl_Widget* o, void* v) {
 	pUI->raytracer->setAntialiasingSamples(pUI->samples);
 }
 
+void TraceUI::cb_warnPointGamma(Fl_Widget* o, void* v) {
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->gamma = int(((Fl_Slider*)o)->value());
+	pUI->raytracer->setWarnPointGamma(pUI->gamma);
+}
+
+void TraceUI::cb_softShadow(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	if (pUI->softShadow) pUI->softShadow = FALSE;
+	else pUI->softShadow = TRUE;
+	pUI->raytracer->setSoftShadow(pUI->softShadow);
+}
+
+void TraceUI::cb_motionBlur(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	if (pUI->motionBlur) pUI-> motionBlur = FALSE;
+	else pUI->motionBlur = TRUE;
+	pUI->raytracer->setMotionBlur(pUI->motionBlur);
+}
+
+void TraceUI::cb_glossyReflection(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	if (pUI->glossyReflection) pUI->glossyReflection = FALSE;
+	else pUI->glossyReflection = TRUE;
+	pUI->raytracer->setGlossyReflection(pUI->glossyReflection);
+}
+
+void TraceUI::cb_depthOfField(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	if (pUI->depthOfField) pUI->depthOfField = FALSE;
+	else pUI->depthOfField = TRUE;
+	pUI->raytracer->setDepthOfField(pUI->depthOfField);
+}
+
+void TraceUI::cb_focalLength(Fl_Widget* o, void* v) {
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->focalLength = double(((Fl_Slider*)o)->value());
+	pUI->raytracer->setFocalLength(pUI->focalLength);
+}
+
+void TraceUI::cb_apertureSize(Fl_Widget* o, void* v) {
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->apertureSize = int(((Fl_Slider*)o)->value());
+	pUI->raytracer->setApertureSize(pUI->apertureSize);
+}
 
 void TraceUI::cb_render(Fl_Widget* o, void* v)
 {
@@ -346,6 +395,14 @@ TraceUI::TraceUI() {
 	adaptiveSuper = FALSE;
 	jitter = FALSE;
 	samples = 1;
+	gamma = 1;
+
+	softShadow = FALSE;
+	motionBlur = FALSE;
+	glossyReflection = FALSE;
+	depthOfField = FALSE;
+	focalLength = 1.0;
+	apertureSize = 1;
 
 
 	m_mainWindow = new Fl_Window(100, 40, 400, 400, "Ray <Not Loaded>");
@@ -371,8 +428,8 @@ TraceUI::TraceUI() {
 	m_sizeSlider = new Fl_Value_Slider(10, 55, 180, 20, "Size");
 	m_sizeSlider->user_data((void*)(this));	// record self to be used by static callback functions
 	m_sizeSlider->type(FL_HOR_NICE_SLIDER);
-m_sizeSlider->labelfont(FL_COURIER);
-m_sizeSlider->labelsize(12);
+    m_sizeSlider->labelfont(FL_COURIER);
+    m_sizeSlider->labelsize(12);
 	m_sizeSlider->minimum(64);
 	m_sizeSlider->maximum(512);
 	m_sizeSlider->step(1);
@@ -497,6 +554,69 @@ m_sizeSlider->labelsize(12);
 	m_antialiasingSamplesSlider->align(FL_ALIGN_RIGHT);
 	m_antialiasingSamplesSlider->callback(cb_antialiasingSamples);
 	
+	// install slider warn point gamma sliider
+	m_warnPointGammaSlider = new Fl_Value_Slider(10, 305, 180, 20, "Warn Point Light Gamma");
+	m_warnPointGammaSlider -> user_data((void*)(this));	// record self to be used by static callback functions
+	m_warnPointGammaSlider -> type(FL_HOR_NICE_SLIDER);
+	m_warnPointGammaSlider -> labelfont(FL_COURIER);
+	m_warnPointGammaSlider -> labelsize(12);
+	m_warnPointGammaSlider -> minimum(1);
+	m_warnPointGammaSlider -> maximum(15);
+	m_warnPointGammaSlider -> step(1);
+	m_warnPointGammaSlider -> value(gamma);
+	m_warnPointGammaSlider -> align(FL_ALIGN_RIGHT);
+	m_warnPointGammaSlider -> callback(cb_warnPointGamma);
+
+
+	// install supersampling gadets
+	m_depthOfFieldButton =  new Fl_Light_Button(10, 330, 60, 25, "DOF");
+	m_depthOfFieldButton -> user_data((void*)(this));
+	m_depthOfFieldButton -> labelfont(FL_COURIER);
+	m_depthOfFieldButton -> labelsize(12);
+	m_depthOfFieldButton -> callback(cb_depthOfField);
+
+	m_glossyReflectionButton = new Fl_Light_Button(80, 330, 80, 25, "Glossy");
+	m_glossyReflectionButton->user_data((void*)(this));
+	m_glossyReflectionButton->labelfont(FL_COURIER);
+	m_glossyReflectionButton->labelsize(12);
+	m_glossyReflectionButton->callback(cb_glossyReflection);
+
+	m_softShadowButton = new Fl_Light_Button(170, 330, 100, 25, "Soft Shadow");
+	m_softShadowButton->user_data((void*)(this));
+	m_softShadowButton->labelfont(FL_COURIER);
+	m_softShadowButton->labelsize(12);
+	m_softShadowButton->callback(cb_softShadow);
+
+	m_motionBlurButton = new Fl_Light_Button(280, 330, 60, 25, "Motion");
+	m_motionBlurButton->user_data((void*)(this));
+	m_motionBlurButton->labelfont(FL_COURIER);
+	m_motionBlurButton->labelsize(12);
+	m_motionBlurButton->callback(cb_motionBlur);
+
+	// install slider focal length aperture size	
+	m_focalLengthSlider = new Fl_Value_Slider(10, 360, 180, 20, "Focal Length");
+	m_focalLengthSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_focalLengthSlider->type(FL_HOR_NICE_SLIDER);
+	m_focalLengthSlider->labelfont(FL_COURIER);
+	m_focalLengthSlider->labelsize(12);
+	m_focalLengthSlider->minimum(1);
+	m_focalLengthSlider->maximum(5);
+	m_focalLengthSlider->step(0.01);
+	m_focalLengthSlider->value(focalLength);
+	m_focalLengthSlider->align(FL_ALIGN_RIGHT);
+	m_focalLengthSlider->callback(cb_focalLength);
+
+	m_apertureSizeSlider = new Fl_Value_Slider(10, 385, 180, 20, "Aperture Size");
+	m_apertureSizeSlider->user_data((void*)(this));	// record self to be used by static callback functions
+	m_apertureSizeSlider->type(FL_HOR_NICE_SLIDER);
+	m_apertureSizeSlider->labelfont(FL_COURIER);
+	m_apertureSizeSlider->labelsize(12);
+	m_apertureSizeSlider->minimum(1);
+	m_apertureSizeSlider->maximum(5);
+	m_apertureSizeSlider->step(1);
+	m_apertureSizeSlider->value(apertureSize);
+	m_apertureSizeSlider->align(FL_ALIGN_RIGHT);
+	m_apertureSizeSlider->callback(cb_apertureSize);
 
 	m_renderButton = new Fl_Button(240, 27, 70, 25, "&Render");
 	m_renderButton->user_data((void*)(this));

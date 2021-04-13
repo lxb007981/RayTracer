@@ -271,6 +271,7 @@ public:
 	void setDistAtteCoeff(double constant, double linear, double quadratic);
 	void setLightDistance(double distanceScale);
 	void setAmbientCoeff(double ambientCoeff);
+	void setWarnPointGamma(int g);
 
 	bool intersect( const ray& r, isect& i ) const;
 	void initScene();

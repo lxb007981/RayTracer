@@ -15,6 +15,8 @@ class vec4f;
 class mat3f;
 class mat4f;
 
+const double PI=3.1415926535;
+
 // used as an exception during matrix inversion.
 class SingularMatrixException
 {};
@@ -28,6 +30,9 @@ inline double maximum( double a, double b )
 {
 	return a > b ? a : b;
 }
+
+vec3f sampleFromHemisphere(vec3f reflect, vec3f norm, double scatter);
+vec3f samplePointsAround(vec3f point, vec3f norm, vec3f dir, double radius);
 
 class vec3f
 {

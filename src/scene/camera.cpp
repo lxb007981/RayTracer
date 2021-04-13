@@ -25,6 +25,11 @@ Camera::rayThrough( double x, double y, ray &r )
     r = ray( eye, dir.normalize() );
 }
 
+vec3f Camera::getLookDirection(double x, double y) {
+    vec3f dir = look + (x - 0.5) * u + (y - 0.5) * v;
+    return dir.normalize();
+}
+
 void
 Camera::setEye( const vec3f &eye )
 {

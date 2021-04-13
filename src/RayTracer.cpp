@@ -20,9 +20,42 @@ extern TraceUI* traceUI;
 vec3f RayTracer::trace( Scene *scene, double x, double y )
 {
     ray r( vec3f(0,0,0), vec3f(0,0,0) );
-    scene->getCamera()->rayThrough( x,y,r );
 	double threshold = traceUI->getThreshold();
-	return traceRay( scene, r, vec3f(threshold, threshold, threshold), 0 , 1.0).clamp();
+
+	if (!depthOfField) { 
+		scene->getCamera()->rayThrough(x, y, r); 
+		return traceRay(scene, r, vec3f(threshold, threshold, threshold), 0, 1.0).clamp();
+	}
+	else {
+		// recalculate the supposed ray
+		scene->getCamera()->rayThrough(x, y, r);
+		vec3f oEP = r.getPosition();
+		vec3f oRD = r.getDirection();
+		// first calculate the focal points
+		vec3f lookDir = scene->getCamera()->getLookDirection(x, y);
+		vec3f rayOrigin = scene->getCamera()->getEye();
+		vec3f focalPoint = rayOrigin + focalLength*1.5 * lookDir;
+
+		// add bluring by preturbing the eye within the aperture
+		vec3f col(0, 0, 0);
+		int numBlur = 3;
+		vec3f u = scene->getCamera()->getU();
+		vec3f v = scene->getCamera()->getV();
+		for (int i = 0; i < numBlur; i++) {
+			double a = rand() / (double)RAND_MAX;
+			double b = rand() / (double)RAND_MAX;
+			vec3f preturbedEye = rayOrigin +  u*a*apertureSize/double(buffer_width)*36 + v*b*apertureSize/double(buffer_height)*36;
+			ray tempr(vec3f(0, 0, 0), vec3f(0, 0, 0));
+			tempr = ray(preturbedEye, (focalPoint - preturbedEye).normalize());
+			vec3f nEP = tempr.getPosition();
+			vec3f nRD = tempr.getDirection();
+			//printf("original VS New ray P %.3f %.3f %.3f VS %.3f %.3f %.3f \n", oEP[0], oEP[1], oEP[2], nEP[0], nEP[1], nEP[2]);
+			//printf("original VS New ray D %.3f %.3f %.3f VS %.3f %.3f %.3f \n", oRD[0], oRD[1], oRD[2], nRD[0], nRD[1], nRD[2]);
+			col += traceRay(scene, tempr, vec3f(threshold, threshold, threshold), 0, 1.0).clamp();
+		}
+		col = col / double(numBlur);
+		return col;
+	}
 }
 
 // Do recursive ray tracing!  You'll want to insert a lot of code here
@@ -36,18 +69,34 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 		// YOUR CODE HERE
 
 		const Material& m = i.getMaterial();
-		vec3f color = m.shade(scene, r, i);
+		vec3f color = m.shade(scene, r, i, softShadow);
 		if (depth >= traceUI->getDepth() || color < thresh) {
 			return color;
 		}
 		vec3f currentP = r.at(i.t);
 		vec3f V = -r.getDirection();
 		vec3f N = i.N;
+		//printf(" Kr %.2f %.2f %.2f Kt %.2f %.2f %.2f glossy %d\n", m.kr[0], m.kr[1], m.kr[2], m.kt[0], m.kt[1], m.kt[2], glossyReflection);
+
 		if (!m.kr.iszero())
-		{//reflection
-			vec3f R = 2 * (N * V) * N - (V);	
-			ray reflectionRay = ray(currentP, R);
-			color += prod(m.kr, traceRay(scene, reflectionRay, thresh, depth + 1, lastMaterialIndex));
+		{//reflection	
+			if (!glossyReflection) {
+				vec3f R = 2 * (N * V) * N - (V);
+				ray reflectionRay = ray(currentP, R);
+				color += prod(m.kr, traceRay(scene, reflectionRay, thresh, depth + 1, lastMaterialIndex));
+			}
+			else {
+				// instead of one ray, shoot five rays of reflection
+				// This is only activated when depth != 0
+				vec3f reflection(0, 0, 0);
+				vec3f baseR = 2 * (N * V) * N - (V);
+				for (int i = 0; i < 5; i++) {
+					vec3f R = sampleFromHemisphere(baseR, N, m.kr[0]);
+					ray reflectionRay = ray(currentP, R);
+					reflection += prod(m.kr, traceRay(scene, reflectionRay, thresh, depth + 1, lastMaterialIndex));
+				}
+				color += reflection / 5;
+			}
 		}
 		if (!m.kt.iszero())
 		{//refraction
@@ -74,9 +123,21 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 			{
 				vec3f TBar = (indexRatio * N_dot_I - sqrt(determinant)) * NBar - indexRatio * V;
 				ray refractedRay = ray(currentP, TBar);
-				color += prod(m.kt, traceRay(scene, refractedRay, thresh, depth + 1, newIndex));
+				if (!glossyReflection) {
+					color += prod(m.kt, traceRay(scene, refractedRay, thresh, depth + 1, newIndex));
+				}
+				else {
+					// instead of one ray, shoot five rays of reflection
+					// This is only activated when depth != 0
+					vec3f refraction(0, 0, 0);
+					for (int i = 0; i < 5; i++) {
+						vec3f R = sampleFromHemisphere(TBar, NBar, m.kt[0]);
+						ray reflectionRay = ray(currentP, R);
+						refraction += prod(m.kr, traceRay(scene, reflectionRay, thresh, depth + 1, lastMaterialIndex));
+					}
+					color += refraction / 5;
+				}
 			}
-			
 		}
 		// An intersection occured!  We've got work to do.  For now,
 		// this code gets the material for the surface that was intersected,
@@ -128,6 +189,13 @@ RayTracer::RayTracer()
 	background_width = -1;
 	background_height = -1;
 	m_bSceneLoaded = false;
+
+	softShadow = false;
+	motionBlur = false;
+	glossyReflection = false;
+	depthOfField = false;
+	focalLength = 1.0;
+	apertureSize = 1;
 }
 
 
@@ -235,6 +303,7 @@ void RayTracer::traceSetup( int w, int h )
 
 void RayTracer::traceLines( int start, int stop )
 {
+	//memset(buffer, 0, buffer_width * buffer_height * 3);
 	vec3f col;
 	if( !scene )
 		return;
@@ -280,7 +349,7 @@ void RayTracer::tracePixel( int i, int j )
 		int total = 4; // four already calculated and summed to col before if-else clause.
 		adaptSquare(x1, y1, x2, y2, sampledPointsColor, 2, &total, &col); // max depth equals to 2
 		col /= total;
-		if (samples == 5) { //for visualization of sampling pattern
+		if (samples == 5) { //for visualization of sampling pattern in adaptive Super Sampling
 			col[0] = double(1) / 20.0 * double(total);
 			col[1] = double(1) / 20.0 * double(total);
 			col[2] = double(1) / 20.0 * double(total);
@@ -288,11 +357,28 @@ void RayTracer::tracePixel( int i, int j )
 		}
 	}
 
-	unsigned char *pixel = buffer + ( i + j * buffer_width ) * 3;
 
-	pixel[0] = (int)( 255.0 * col[0]);
-	pixel[1] = (int)( 255.0 * col[1]);
-	pixel[2] = (int)( 255.0 * col[2]);
+	if (!motionBlur) {
+		unsigned char* pixel = buffer + (i + j * buffer_width) * 3;
+		pixel[0] = (int)(255.0 * col[0]);
+		pixel[1] = (int)(255.0 * col[1]);
+		pixel[2] = (int)(255.0 * col[2]);
+	}
+	else {
+		// for leniency of coding, objects only moving left and right
+		int movements = (int)(buffer_width/12);
+		unsigned char* currentPixel = buffer + (i + j * buffer_width) * 3;
+		unsigned char* endPixel = min(buffer + (i + j * buffer_width) * 3+ 3*movements,
+			buffer + (buffer_width + j * buffer_width) * 3);
+		int real_movements = (int)((endPixel - currentPixel)/3);
+		//unsigned char* startPixel = max(buffer, buffer + (i + j * buffer_width) * 3 - 3 * i * movements);
+		//unsigned char* endPixel = max(buffer + bufferSize, buffer + (i + j * buffer_width) * 3 + 3 * i * movements));
+		for (unsigned char* pixel = currentPixel; pixel< endPixel; pixel+=3){
+			pixel[0] += (int)(255.0 * col[0] / double(real_movements));
+			pixel[1] += (int)(255.0 * col[1] / double(real_movements));
+			pixel[2] += (int)(255.0 * col[2] / double(real_movements));
+		}
+	}
 }
 
 // x1, y1, coordinate of the left bottom 
@@ -350,6 +436,11 @@ void RayTracer::setLightDistance(double distanceScale) {
 void RayTracer::setAmbientCoeff(double ambientCoeff) {
 	if (!m_bSceneLoaded) { return; }
 	scene->setAmbientCoeff(ambientCoeff);
+}
+
+void RayTracer::setWarnPointGamma(int g) {
+	if (!m_bSceneLoaded) { return; }
+	scene->setWarnPointGamma(g);
 }
 
 
