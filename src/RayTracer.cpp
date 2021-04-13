@@ -280,7 +280,7 @@ void RayTracer::tracePixel( int i, int j )
 		int total = 4; // four already calculated and summed to col before if-else clause.
 		adaptSquare(x1, y1, x2, y2, sampledPointsColor, 2, &total, &col); // max depth equals to 2
 		col /= total;
-		if (samples == 5) {
+		if (samples == 5) { //for visualization of sampling pattern
 			col[0] = double(1) / 20.0 * double(total);
 			col[1] = double(1) / 20.0 * double(total);
 			col[2] = double(1) / 20.0 * double(total);
@@ -303,7 +303,7 @@ void RayTracer::adaptSquare(double x1, double y1, double x2, double y2, vector<v
 	double rmin = 1.0, rmax = 0.0, bmin = 1.0, bmax = 0.0, gmin = 1.0, gmax = 0.0;
 	for (int itr = 0; itr < corners.size(); itr++) {
 		//printf("rgb %.3f %.3f %.3f ", corners.at(itr)[0], corners.at(itr)[1], corners.at(itr)[2]);
-		rmin = corners.at(itr)[0] > rmin? rmin: corners.at(itr)[0];
+		rmin = corners.at(itr)[0] > rmin ? rmin : corners.at(itr)[0];
 		rmax = corners.at(itr)[0] < rmax ? rmax : corners.at(itr)[0];
 		gmin = corners.at(itr)[1] > gmin ? gmin : corners.at(itr)[1];
 		gmax = corners.at(itr)[1] < gmax ? gmax : corners.at(itr)[1];
@@ -311,7 +311,7 @@ void RayTracer::adaptSquare(double x1, double y1, double x2, double y2, vector<v
 		bmax = corners.at(itr)[2] < bmax ? bmax : corners.at(itr)[2];
 	}
 	// if not terminated differenence is large, calculate the five points and go to the level four boxes
-	if ((!depth==0) && (rmax - rmin > 0.1 || gmax - gmin > 0.1 || bmax - bmin > 0.1)) {
+	if ((depth > 0) && (rmax - rmin > 0.1 || gmax - gmin > 0.1 || bmax - bmin > 0.1)) {
 		vec3f center = trace(scene, (x1 + x2) / 2, (y1 + y2) / 2);
 		vec3f centerdown = trace(scene, (x1 + x2) / 2, y1);
 		vec3f centerup = trace(scene, (x1 + x2) / 2, y2);
@@ -397,6 +397,5 @@ vector<vec3f> RayTracer::antialiasPoints(int iint, int jint, int width, int heig
 		sampledPoints.push_back(vec3f(i / w, (j+1) / h, 0));
 		sampledPoints.push_back(vec3f((i+1) / w, (j+1) / h, 0));
 	}
-	//if (superSample && jitter) {//}
 	return sampledPoints;
 }
