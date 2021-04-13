@@ -35,16 +35,14 @@ vec3f Material::shade( Scene *scene, const ray& r, const isect& i ) const
 	{
 		pLight = *iter;
 		vec3f L = pLight->getDirection(P).normalize();	// point to light source
-		vec3f intensity = pLight->getColor(P);
 		double distAtte = pLight->distanceAttenuation(P);
 		vec3f shadowAtte = pLight->shadowAttenuation(P);
 		vec3f attenuation = distAtte * shadowAtte;
-		vec3f diffuseTerm = prod(prod(intensity, kd * max(L.dot(N), 0.0)), opacity);
+		vec3f diffuseTerm = prod(kd * max(L.dot(N), 0.0), opacity);
 
 		vec3f R = 2 * L.dot(N) * N - L;
 		R = R.normalize();
 		vec3f specularTerm = ks * (pow(max(0.0, R.dot(V)), shininess * 128));
-		specularTerm = prod(specularTerm, intensity);
 
 		color += prod(attenuation, diffuseTerm + specularTerm);
 	}
