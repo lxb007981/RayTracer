@@ -82,23 +82,32 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 		vec3f V = -r.getDirection();
 		vec3f N = i.N;
 		//printf(" Kr %.2f %.2f %.2f Kt %.2f %.2f %.2f glossy %d\n", m.kr[0], m.kr[1], m.kr[2], m.kt[0], m.kt[1], m.kt[2], glossyReflection);
-
+		
+		double fresnelReflected = 1.0;
+		double fresnelRefracted = 1.0;
+		//Calculate cosI between ray and normal.
+		double cosI = V.dot(N);
+		bool fresnelEnabled = traceUI->getEnableFresnel();
+		if (fresnelEnabled&& !m.kr.iszero() && !m.kt.iszero()) {
+			fresnelReflected = computeFresnelCoeff(cosI, lastMaterialIndex, m.index);
+			fresnelRefracted = 1.0 - fresnelReflected;
+		}
 		if (!m.kr.iszero())
 		{//reflection	
 			if (!glossyReflection) {
-				vec3f R = 2 * (N * V) * N - (V);
+				vec3f R = 2 * (cosI) * N - (V);
 				ray reflectionRay = ray(currentP, R);
-				color += prod(m.kr, traceRay(scene, reflectionRay, thresh, depth + 1, lastMaterialIndex));
+				color += fresnelReflected * prod(m.kr, traceRay(scene, reflectionRay, thresh, depth + 1, lastMaterialIndex));
 			}
 			else {
 				// instead of one ray, shoot five rays of reflection
 				// This is only activated when depth != 0
 				vec3f reflection(0, 0, 0);
-				vec3f baseR = 2 * (N * V) * N - (V);
+				vec3f baseR = 2 * (cosI) * N - (V);
 				for (int i = 0; i < 5; i++) {
 					vec3f R = sampleFromHemisphere(baseR, N, m.kr[0]);
 					ray reflectionRay = ray(currentP, R);
-					reflection += prod(m.kr, traceRay(scene, reflectionRay, thresh, depth + 1, lastMaterialIndex));
+					reflection += fresnelReflected * prod(m.kr, traceRay(scene, reflectionRay, thresh, depth + 1, lastMaterialIndex));
 				}
 				color += reflection / 5;
 			}
@@ -107,7 +116,7 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 		{//refraction
 			vec3f NBar;
 			double newIndex;
-			if (N * V < 0) {
+			if (cosI < 0) {
 				//ray leaving an object
 				NBar = -N;
 				newIndex = 1.0;
@@ -129,7 +138,7 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 				vec3f TBar = (indexRatio * N_dot_I - sqrt(determinant)) * NBar - indexRatio * V;
 				ray refractedRay = ray(currentP, TBar);
 				if (!glossyReflection) {
-					color += prod(m.kt, traceRay(scene, refractedRay, thresh, depth + 1, newIndex));
+					color += fresnelRefracted * prod(m.kt, traceRay(scene, refractedRay, thresh, depth + 1, newIndex));
 				}
 				else {
 					// instead of one ray, shoot five rays of reflection
@@ -137,8 +146,8 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 					vec3f refraction(0, 0, 0);
 					for (int i = 0; i < 5; i++) {
 						vec3f R = sampleFromHemisphere(TBar, NBar, m.kt[0]);
-						ray reflectionRay = ray(currentP, R);
-						refraction += prod(m.kr, traceRay(scene, reflectionRay, thresh, depth + 1, lastMaterialIndex));
+						ray refractionRay = ray(currentP, R);
+						refraction += fresnelRefracted * prod(m.kt, traceRay(scene, refractionRay, thresh, depth + 1, newIndex));
 					}
 					color += refraction / 5;
 				}
@@ -180,7 +189,42 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 		}
 	}
 }
+double RayTracer::computeFresnelCoeff(double cosI, double lastIndex, double currentIndex) {
+	double ni, nt;
+	if (cosI < 0.0) {//leaving
+		ni = lastIndex;
+		nt = 1.0;
+		cosI =  -cosI;
+	}
+	else {
+		//entering
+		ni = lastIndex;
+		nt = currentIndex;
+	}
+	double ratio = ni / nt;
+	double cosThetaT = max(0.0, sqrt(1.0 - ratio * ratio * (1.0 - (cosI * cosI))));
 
+	if (abs(cosThetaT) < RAY_EPSILON) {
+		//Total internal reflection.
+		return 1.0;
+	}
+	/*
+	double niCosI = ni * cosI;
+	double ntCosThetaT = nt * cosThetaT;
+	double ntCosI = nt * cosI;
+	double niCosThetaT = ni * cosThetaT;
+
+	//Fresnel equations.
+	double reflectionPerpendicular = (niCosI - ntCosThetaT) / (niCosI + ntCosThetaT);
+	double reflectionParallel = (ntCosI - niCosThetaT) / (ntCosI + niCosThetaT);
+	double fresnelReflected = (reflectionPerpendicular * reflectionPerpendicular + reflectionParallel * reflectionParallel) / 2.0;
+	*/
+
+	//Schlick's approximation.
+	double r0 = pow(((ni - nt) / (ni + nt)), 2.0);
+	double fresnelReflected = r0 + (1.0 - r0) * pow(1.0 - cosI, 5.0);
+	return fresnelReflected;
+}
 RayTracer::RayTracer()
 {
 	buffer = NULL;

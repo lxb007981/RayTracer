@@ -98,6 +98,13 @@ void TraceUI::cb_enable_texture(Fl_Widget* o, void* v)
 	pUI->m_bEnableTexture = !pUI->m_bEnableTexture;
 }
 
+void TraceUI::cb_enable_fresnel(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->m_bFresnelEnabled = !pUI->m_bFresnelEnabled;
+}
+
+
 
 void TraceUI::cb_save_image(Fl_Menu_* o, void* v) 
 {
@@ -414,6 +421,11 @@ bool TraceUI::getEnableBumpMap()
 	return m_bEnableBumpMap;
 }
 
+bool TraceUI::getEnableFresnel()
+{
+	return m_bFresnelEnabled;
+}
+
 bool TraceUI::textureLoaded()
 {
 	return m_bTextureLoaded;
@@ -464,6 +476,7 @@ TraceUI::TraceUI() {
 	m_bEnableTexture = false;
 	m_bTextureLoaded = false;
 	m_bNormalLoaded = false;
+	m_bFresnelEnabled = false;
 	superSample = FALSE;
 	adaptiveSuper = FALSE;
 	jitter = FALSE;
@@ -677,6 +690,12 @@ TraceUI::TraceUI() {
 	m_textureButton->labelfont(FL_COURIER);
 	m_textureButton->labelsize(12);
 	m_textureButton->callback(cb_enable_texture);
+
+	m_fresnelButton = new Fl_Light_Button(220, 410, 80, 25, "Fresnel");
+	m_fresnelButton->user_data((void*)(this));
+	m_fresnelButton->labelfont(FL_COURIER);
+	m_fresnelButton->labelsize(12);
+	m_fresnelButton->callback(cb_enable_fresnel);
 
 	// install slider focal length aperture size	
 	m_focalLengthSlider = new Fl_Value_Slider(10, 360, 180, 20, "Focal Length");

@@ -48,6 +48,7 @@ public:
 	Fl_Light_Button*	m_depthOfFieldButton;
 	Fl_Light_Button*	m_textureButton;
 	Fl_Light_Button*	m_bumpMappingButton;
+	Fl_Light_Button*	m_fresnelButton;
 
 	Fl_Slider*			m_focalLengthSlider;
 	Fl_Slider*			m_apertureSizeSlider;
@@ -69,6 +70,7 @@ public:
 	bool		getEnableBackground();
 	bool		getEnableTexture();
 	bool		getEnableBumpMap();
+	bool		getEnableFresnel();
 	bool		textureLoaded();
 	bool		normalLoaded();
 	vec3f		getTexturePixel(double x, double y);
@@ -86,6 +88,7 @@ private:
 	bool		m_bEnableBumpMap;
 	bool		m_bTextureLoaded;
 	bool		m_bNormalLoaded;
+	bool		m_bFresnelEnabled;
 
 	double		constantAttenuationCoeff;
 	double		linearAttenuationCoeff;
@@ -115,6 +118,7 @@ private:
 	static void cb_load_background(Fl_Menu_* o, void* v);
 	static void cb_enable_background(Fl_Widget* o, void* v);
 	static void cb_enable_bump_map(Fl_Widget* o, void* v);
+	static void cb_enable_fresnel(Fl_Widget* o, void* v);
 	static void cb_load_texture(Fl_Menu_* o, void* v);
 	static void cb_enable_texture(Fl_Widget* o, void* v);
 	static void cb_load_normal(Fl_Menu_* o, void* v);
