@@ -39,3 +39,18 @@ bool Sphere::intersectLocal( const ray& r, isect& i ) const
 	return true;
 }
 
+void Sphere::getTextureCoords(const isect& i, const vec3f& P, double& u, double& v)const {
+	vec3f Sn = i.N;
+	vec3f Sp(0, 0, 1);	
+	vec3f Se(1, 0, 0);
+	double phi = acos(-Sn * Sp);
+	v = phi / PI;
+	double theta = acos((Se * Sn) / sin(phi)) / 2 / PI;
+	u;
+	if ((Sp.cross(Se)) * Sn > 0) {
+		u = theta;
+	}
+	else {
+		u = 1 - theta;
+	}
+}

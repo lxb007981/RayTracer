@@ -24,6 +24,8 @@ public:
 	void tracePixel( int i, int j );
 
 	void loadBackground(char* iname);
+	void loadTexture(char* iname);
+	bool loadNormal(char* iname);
 	bool loadScene( char* fn );
 	bool sceneLoaded();
 	void setDistAtteCoeff(double constant, double linear, double quadratic);
@@ -44,14 +46,17 @@ public:
 	void setDepthOfField(bool val) { depthOfField = val; };
 	void setFocalLength(double val) { focalLength = val; };
 	void setApertureSize(int val) { apertureSize = val; };
-
+	vec3f getTexturePixel(double x, double y);
 private:
 	unsigned char *buffer;
-	unsigned char* background;
+	unsigned char *background;
+	unsigned char * texture;
+	unsigned char * normal;
 	int buffer_width, buffer_height;
 	int bufferSize;
 	int samples;
 	int background_height, background_width;
+	int texture_height, texture_width;
 	Scene *scene;
 	bool m_bSceneLoaded;
 	bool adaptiveSuper;
@@ -65,7 +70,8 @@ private:
 	bool depthOfField;
 	double focalLength;
 	int apertureSize;
-
+	vec3f getNormalPixel(double x, double y);
+	vec3f getNormalPixel(unsigned int xCoord, unsigned int yCoord);
 	vec3f getBackgroundPixel(double x, double y);
 };
 

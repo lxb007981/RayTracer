@@ -8,7 +8,7 @@ class Square
 {
 public:
 	Square( Scene *scene, Material *mat )
-		: MaterialSceneObject( scene, mat )
+		: MaterialSceneObject( scene, mat)
 	{
 	}
 
@@ -22,6 +22,7 @@ public:
 		localbounds.max = vec3f(0.5f, 0.5f, RAY_EPSILON);
         return localbounds;
     }
+	void getTextureCoords(const isect& i, const vec3f& P, double& u, double& v) const override;
 };
 
 #endif // __SQUARE_H__

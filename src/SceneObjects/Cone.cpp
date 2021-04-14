@@ -142,3 +142,15 @@ bool Cone::intersectCaps( const ray& r, isect& i ) const
 
 	return false;
 }
+
+void Cone::getTextureCoords(const isect& i, const vec3f& P, double& u, double& v) const {
+	vec3f position = transform->globalToLocalCoords(P);
+	double Xi = position[0];
+	double Yi = position[1];
+	double Zi = position[2];
+	double Cr0 = b_radius;
+	double Crh = t_radius;
+	v = Zi;
+	double uPrime = acos(Xi / (Cr0 + (Crh - Cr0) * Zi / height)) / 2 / PI;
+	u = Yi < 0 ? 1 - uPrime : uPrime;
+}

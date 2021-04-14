@@ -166,7 +166,12 @@ bool Scene::intersect( const ray& r, isect& i ) const
 			}
 		}
 	}
-
+	if (have_one && traceUI->getEnableTexture() && traceUI->textureLoaded()) {
+		double v, u;
+		vec3f position = r.at(i.t);
+		i.obj->getTextureCoords(i, position, u, v);
+		i.textureColor = traceUI->getTexturePixel(u, v);
+	}
 
 	return have_one;
 }

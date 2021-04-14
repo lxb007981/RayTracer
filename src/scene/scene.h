@@ -143,7 +143,7 @@ public:
     // intersections performed in the object's local coordinate space
     // do not call directly - this should only be called by intersect()
 	virtual bool intersectLocal( const ray& r, isect& i ) const;
-
+	virtual void getTextureCoords(const isect& i, const vec3f& P, double& u, double& v) const {}
 
 	virtual bool hasBoundingBoxCapability() const;
 	const BoundingBox& getBoundingBox() const { return bounds; }
@@ -214,7 +214,7 @@ public:
 	virtual void setMaterial( Material *m ) = 0;
 
 protected:
-	SceneObject( Scene *scene )
+	SceneObject( Scene *scene)
 		: Geometry( scene ) {}
 };
 
@@ -230,8 +230,8 @@ public:
 	virtual void setMaterial( Material *m )	{ material = m; }
 
 protected:
-	MaterialSceneObject( Scene *scene, Material *mat ) 
-		: SceneObject( scene ), material( mat ) {}
+	MaterialSceneObject(Scene* scene, Material* mat)
+		: SceneObject(scene), material(mat) {}
     //	MaterialSceneObject( Scene *scene ) 
 	//	: SceneObject( scene ), material( new Material ) {}
 

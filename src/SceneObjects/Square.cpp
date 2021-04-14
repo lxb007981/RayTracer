@@ -38,6 +38,10 @@ bool Square::intersectLocal( const ray& r, isect& i ) const
 	} else {
 		i.N = vec3f( 0.0, 0.0, 1.0 );
 	}
-
 	return true;
+}
+void Square::getTextureCoords(const isect& i, const vec3f& P, double& u, double& v)const {
+	vec3f position = transform->globalToLocalCoords(P);
+	u = position[0] + 0.5;
+	v = position[1] + 0.5;
 }

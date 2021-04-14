@@ -10,7 +10,7 @@ public:
 	Cone( Scene *scene, Material *mat, 
 			double h = 1.0, double br = 1.0, double tr = 0.0, 
 			bool cap = false )
-		: MaterialSceneObject( scene, mat )
+		: MaterialSceneObject( scene, mat)
 	{
 		height = h;
 		b_radius = (br < 0.0f)?(-br):(br);
@@ -35,6 +35,8 @@ public:
 
 	bool intersectBody( const ray& r, isect& i ) const;
 	bool intersectCaps( const ray& r, isect& i ) const;
+
+	void getTextureCoords(const isect& i, const vec3f& P, double& u, double& v) const override;
 
 
 protected:

@@ -64,3 +64,24 @@ bool Box::intersectLocal( const ray& r, isect& i ) const
 	}
 	return true;
 }
+void Box::getTextureCoords(const isect& i, const vec3f& P, double& u, double& v) const {
+	vec3f position = transform->globalToLocalCoords(P);
+	double Xi = position[0];
+	double Yi = position[1];
+	double Zi = position[2];
+	if (0.5 - abs(Xi) < RAY_EPSILON)
+	{
+		u = Yi + 0.5;
+		v = Zi + 0.5;
+	}
+	else if (0.5 - abs(Yi) < RAY_EPSILON)
+	{
+		u = Xi + 0.5;
+		v = Zi + 0.5;
+	}
+	else
+	{
+		u = Xi + 0.5;
+		v = Yi + 0.5;
+	}
+}

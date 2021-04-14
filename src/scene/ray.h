@@ -43,7 +43,7 @@ class isect
 {
 public:
     isect()
-        : obj( NULL ), t( 0.0 ), N(), material(0) {}
+        : obj( NULL ), t( 0.0 ), N(), material(0), isCap(false) {}
 
     ~isect()
     {
@@ -85,8 +85,9 @@ public:
     Material *material;         // if this intersection has its own material
                                 // (as opposed to one in its associated object)
                                 // as in the case where the material was interpolated
-
     const Material &getMaterial() const;
+    vec3f textureColor;
+    bool isCap;
     // Other info here.
 };
 

@@ -11,6 +11,7 @@
 
 #include "TraceUI.h"
 #include "../RayTracer.h"
+#include "../fileio/bitmap.h"
 
 static bool done;
 
@@ -58,6 +59,45 @@ void TraceUI::cb_enable_background(Fl_Widget* o, void* v)
 	TraceUI* pUI = (TraceUI*)(o->user_data());
 	pUI->m_bEnableBackground = bool(((Fl_Check_Button*)o)->value());
 }
+
+void TraceUI::cb_enable_bump_map(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->m_bEnableBumpMap = !pUI->m_bEnableTexture;
+}
+
+void TraceUI::cb_load_texture(Fl_Menu_* o, void* v)
+{
+	TraceUI* pUI = whoami(o);
+	char* newfile = fl_file_chooser("Open Image?", "*.bmp", NULL);
+	if (newfile != NULL)
+	{
+		pUI->raytracer->loadTexture(newfile);
+		pUI->m_bTextureLoaded = true;
+	}
+}
+
+void TraceUI::cb_load_normal(Fl_Menu_* o, void* v)
+{
+	TraceUI* pUI = whoami(o);
+	if (!pUI->m_bTextureLoaded) {
+		fl_alert("Load a texture image first!");
+		return;
+	}
+	char* newfile = fl_file_chooser("Open Image?", "*.bmp", NULL);
+	if (newfile != NULL)
+	{
+		pUI->m_bNormalLoaded = pUI->raytracer->loadNormal(newfile);
+	}
+}
+
+
+void TraceUI::cb_enable_texture(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->m_bEnableTexture = !pUI->m_bEnableTexture;
+}
+
 
 void TraceUI::cb_save_image(Fl_Menu_* o, void* v) 
 {
@@ -364,13 +404,41 @@ bool TraceUI::getEnableBackground()
 	return m_bEnableBackground;
 }
 
+bool TraceUI::getEnableTexture()
+{
+	return m_bEnableTexture;
+}
+
+bool TraceUI::getEnableBumpMap()
+{
+	return m_bEnableBumpMap;
+}
+
+bool TraceUI::textureLoaded()
+{
+	return m_bTextureLoaded;
+}
+
+bool TraceUI::normalLoaded()
+{
+	return m_bNormalLoaded;
+}
+
+
+vec3f TraceUI::getTexturePixel(double x, double y)
+{
+	return raytracer->getTexturePixel(x, y);
+}
+
 // menu definition
 Fl_Menu_Item TraceUI::menuitems[] = {
 	{ "&File",		0, 0, 0, FL_SUBMENU },
-		{ "&Load Scene...",	FL_ALT + 'l', (Fl_Callback *)TraceUI::cb_load_scene },
-		{ "&Load Background",	FL_ALT + 'b', (Fl_Callback*)TraceUI::cb_load_background },
-		{ "&Save Image...",	FL_ALT + 's', (Fl_Callback *)TraceUI::cb_save_image },
-		{ "&Exit",			FL_ALT + 'e', (Fl_Callback *)TraceUI::cb_exit },
+		{ "&Load Scene...",			FL_ALT + 'l', (Fl_Callback *)TraceUI::cb_load_scene },
+		{ "&Load Background",		FL_ALT + 'b', (Fl_Callback *)TraceUI::cb_load_background },
+		{ "&Load Texture Image",	FL_ALT + 't', (Fl_Callback*)TraceUI::cb_load_texture },
+		{ "&Load Normal",			FL_ALT + 'n', (Fl_Callback*)TraceUI::cb_load_normal },
+		{ "&Save Image...",			FL_ALT + 's', (Fl_Callback *)TraceUI::cb_save_image },
+		{ "&Exit",					FL_ALT + 'e', (Fl_Callback *)TraceUI::cb_exit },
 		{ 0 },
 
 	{ "&Help",		0, 0, 0, FL_SUBMENU },
@@ -391,6 +459,11 @@ TraceUI::TraceUI() {
 	quadraticAttenuationCoeff = 0.5;
 	ambientCoeff = 1.0;
 	lightDistance = 1.0;
+	m_bEnableBackground = false;
+	m_bEnableBumpMap = false;
+	m_bEnableTexture = false;
+	m_bTextureLoaded = false;
+	m_bNormalLoaded = false;
 	superSample = FALSE;
 	adaptiveSuper = FALSE;
 	jitter = FALSE;
@@ -405,7 +478,7 @@ TraceUI::TraceUI() {
 	apertureSize = 1;
 
 
-	m_mainWindow = new Fl_Window(100, 40, 400, 400, "Ray <Not Loaded>");
+	m_mainWindow = new Fl_Window(100, 40, 400, 700, "Ray <Not Loaded>");
 	m_mainWindow->user_data((void*)(this));	// record self to be used by static callback functions
 	// install menu bar
 	m_menubar = new Fl_Menu_Bar(0, 0, 400, 25);
@@ -592,6 +665,18 @@ TraceUI::TraceUI() {
 	m_motionBlurButton->labelfont(FL_COURIER);
 	m_motionBlurButton->labelsize(12);
 	m_motionBlurButton->callback(cb_motionBlur);
+
+	m_bumpMappingButton = new Fl_Light_Button(100, 410, 110, 25, "Bump Mapping");
+	m_bumpMappingButton->user_data((void*)(this));
+	m_bumpMappingButton->labelfont(FL_COURIER);
+	m_bumpMappingButton->labelsize(12);
+	m_bumpMappingButton->callback(cb_enable_bump_map);
+
+	m_textureButton = new Fl_Light_Button(10, 410, 80, 25, "Texture");
+	m_textureButton->user_data((void*)(this));
+	m_textureButton->labelfont(FL_COURIER);
+	m_textureButton->labelsize(12);
+	m_textureButton->callback(cb_enable_texture);
 
 	// install slider focal length aperture size	
 	m_focalLengthSlider = new Fl_Value_Slider(10, 360, 180, 20, "Focal Length");

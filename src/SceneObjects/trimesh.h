@@ -47,7 +47,7 @@ class TrimeshFace : public MaterialSceneObject
     int ids[3];
 public:
     TrimeshFace( Scene *scene, Material *mat, Trimesh *parent, int a, int b, int c)
-        : MaterialSceneObject( scene, mat )
+        : MaterialSceneObject( scene, mat)
     {
         this->parent = parent;
         ids[0] = a;

@@ -67,7 +67,12 @@ vec3f RayTracer::traceRay( Scene *scene, const ray& r,
 
 	if( scene->intersect( r, i ) ) {
 		// YOUR CODE HERE
-
+		if (traceUI->getEnableBumpMap() && traceUI->normalLoaded()) {
+			double v, u;
+			vec3f position = r.at(i.t);
+			i.obj->getTextureCoords(i, position, u, v);
+			i.N = getNormalPixel(u, v).normalize();
+		}
 		const Material& m = i.getMaterial();
 		vec3f color = m.shade(scene, r, i, softShadow);
 		if (depth >= traceUI->getDepth() || color < thresh) {
@@ -186,6 +191,10 @@ RayTracer::RayTracer()
 	jitter = false;
 	samples = 1;
 	background = NULL;
+	texture = NULL;
+	normal = NULL;
+	texture_height = -1;
+	texture_width = -1;
 	background_width = -1;
 	background_height = -1;
 	m_bSceneLoaded = false;
@@ -201,7 +210,10 @@ RayTracer::RayTracer()
 
 RayTracer::~RayTracer()
 {
-	delete [] buffer;
+	if (buffer) delete[] buffer;
+	if (background) delete[] background;
+	if (texture) delete[] texture;
+	if (normal) delete[] normal;
 	delete scene;
 }
 
@@ -232,6 +244,107 @@ void RayTracer::loadBackground(char* iname)
 	}
 }
 
+void RayTracer::loadTexture(char* iname)
+{
+	unsigned char* data = NULL;
+	data = readBMP(iname, texture_width, texture_height);
+	if (data) {
+		if (texture) delete[] texture;
+		texture = data;
+	}
+}
+
+bool RayTracer::loadNormal(char* iname)
+{
+	unsigned char* data = NULL;
+	int width, height;
+	data = readBMP(iname, width, height);
+	if (width != texture_width || height != texture_height) {
+		fl_alert("Size doesn't match!");
+		return false;
+	}
+	if (data) {
+		if (normal) delete[] normal;
+		normal = data;
+		return true;
+	}
+}
+
+vec3f RayTracer::getTexturePixel(double x, double y) {
+	// x, y vary from 0 to 1
+	int xCoord = int(x * texture_width);
+	int yCoord = int(y * texture_height);
+
+	if (xCoord < 0) {
+		xCoord = 0;
+	}
+	if (xCoord >= texture_width) {
+		xCoord = texture_width - 1;
+	}
+	if (yCoord < 0) {
+		yCoord = 0;
+	}
+	if (yCoord >= texture_height) {
+		yCoord = texture_height - 1;
+	}
+	
+	unsigned int base = (yCoord * texture_width + xCoord) * 3;
+	double r = texture[base];
+	double g = texture[base + 1];
+	double b = texture[base + 2];
+	return vec3f(r, g, b) / 255.0;
+}
+
+
+
+vec3f RayTracer::getNormalPixel(double x, double y)
+{
+	// x, y vary from 0 to 1
+	int xCoord = int(x * texture_width);
+	int yCoord = int(y * texture_height);
+
+	if (xCoord < 0) {
+		xCoord = 0;
+	}
+	if (xCoord >= texture_width) {
+		xCoord = texture_width - 1;
+	}
+	if (yCoord < 0) {
+		yCoord = 0;
+	}
+	if (yCoord >= texture_height) {
+		yCoord = texture_height - 1;
+	}
+
+	unsigned int base = (yCoord * texture_width + xCoord) * 3;
+	double r = normal[base];
+	double g = normal[base + 1];
+	double b = normal[base + 2];
+	return vec3f(r, g, b);
+}
+vec3f RayTracer::getNormalPixel(unsigned int xCoord, unsigned int yCoord)
+{
+	if (xCoord < 0) {
+		xCoord = 0;
+	}
+	if (xCoord >= texture_width) {
+		xCoord = texture_width - 1;
+	}
+	if (yCoord < 0) {
+		yCoord = 0;
+	}
+	if (yCoord >= texture_height) {
+		yCoord = texture_height - 1;
+	}
+
+	unsigned int base = (yCoord * texture_width + xCoord) * 3;
+	double r = normal[base];
+	double g = normal[base + 1];
+	double b = normal[base + 2];
+	return vec3f(r, g, b);
+}
+
+
 vec3f RayTracer::getBackgroundPixel(double x, double y) {
 // x, y vary from 0 to 1
 	int xCoord = int(x * background_width);
@@ -240,19 +353,20 @@ vec3f RayTracer::getBackgroundPixel(double x, double y) {
 	if (xCoord < 0) {
 		xCoord = 0;
 	}
-	if (xCoord > background_width) {
-		xCoord = background_width;
+	if (xCoord >= background_width) {
+		xCoord = background_width - 1;
 	}
 	if (yCoord < 0) {
 		yCoord = 0;
 	}
-	if (yCoord > background_height) {
-		yCoord = background_height;
+	if (yCoord >= background_height) {
+		yCoord = background_height - 1;
 	}
 
-	double r = background[(yCoord * background_width + xCoord) * 3];
-	double g = background[(yCoord * background_width + xCoord) * 3 + 1];
-	double b = background[(yCoord * background_width + xCoord) * 3 + 2];
+	unsigned int base = (yCoord * background_width + xCoord) * 3;
+	double r = background[base];
+	double g = background[base + 1];
+	double b = background[base + 2];
 	return vec3f(r, g, b) / 255;
 }
 
@@ -450,7 +564,7 @@ void RayTracer::setJitter(bool val) { jitter = val; }
 void RayTracer::setAntialiasingSamples(int val) { samples = val; }
 
 vector<vec3f> RayTracer::antialiasPoints(int iint, int jint, int width, int height) {
-	vector<vec3f> sampledPoints;
+	vector<vec3f> sampledPoints{};
 	double i = double(iint);
 	double j = double(jint);
 	double w = double(width);

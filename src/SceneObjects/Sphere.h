@@ -8,11 +8,12 @@ class Sphere
 {
 public:
 	Sphere( Scene *scene, Material *mat )
-		: MaterialSceneObject( scene, mat )
+		: MaterialSceneObject( scene, mat)
 	{
 	}
     
 	virtual bool intersectLocal( const ray& r, isect& i ) const;
+	void getTextureCoords(const isect& i, const vec3f& P, double& u, double& v) const override;
 	virtual bool hasBoundingBoxCapability() const { return true; }
 
     virtual BoundingBox ComputeLocalBoundingBox()

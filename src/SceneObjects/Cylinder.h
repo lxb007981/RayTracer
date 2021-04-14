@@ -8,7 +8,7 @@ class Cylinder
 {
 public:
 	Cylinder( Scene *scene, Material *mat , bool cap = true)
-		: MaterialSceneObject( scene, mat ), capped( cap )
+		: MaterialSceneObject( scene, mat), capped( cap )
 	{
 	}
 
@@ -25,6 +25,8 @@ public:
 
     bool intersectBody( const ray& r, isect& i ) const;
 	bool intersectCaps( const ray& r, isect& i ) const;
+
+	void getTextureCoords(const isect& i, const vec3f& P, double& u, double& v) const override;
 
 protected:
 	bool capped;

@@ -7,12 +7,13 @@ class Box
 	: public MaterialSceneObject
 {
 public:
-	Box( Scene *scene, Material *mat )
-		: MaterialSceneObject( scene, mat )
+	Box( Scene *scene, Material *mat)
+		: MaterialSceneObject( scene, mat)
 	{
 	}
 
 	virtual bool intersectLocal( const ray& r, isect& i ) const;
+	void getTextureCoords(const isect& i, const vec3f& P, double& u, double& v) const override;
 	virtual bool hasBoundingBoxCapability() const { return true; }
     virtual BoundingBox ComputeLocalBoundingBox()
     {

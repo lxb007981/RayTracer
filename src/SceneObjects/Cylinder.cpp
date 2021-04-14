@@ -5,9 +5,9 @@
 bool Cylinder::intersectLocal( const ray& r, isect& i ) const
 {
 	i.obj = this;
-
 	if( intersectCaps( r, i ) ) {
 		isect ii;
+		i.isCap = true;
 		if( intersectBody( r, ii ) ) {
 			if( ii.t < i.t ) {
 				i = ii;
@@ -79,6 +79,7 @@ bool Cylinder::intersectBody( const ray& r, isect& i ) const
 			normal = -normal;
 
 		i.N = normal.normalize();
+
 		return true;
 	}
 
@@ -140,4 +141,25 @@ bool Cylinder::intersectCaps( const ray& r, isect& i ) const
 	}
 
 	return false;
+}
+void Cylinder::getTextureCoords(const isect& i, const vec3f& P, double& u, double& v) const {
+	vec3f position = transform->globalToLocalCoords(P);
+	double Xi = position[0];
+	double Yi = position[1];
+	double Zi = position[2];
+	if (i.isCap) {
+		v = sqrt(Xi * Xi + Yi * Yi);
+		double uPrime = (acos(Xi / sqrt(Xi * Xi + Yi * Yi))) / (2 * PI);
+		if (Yi < 0) {
+			u = 1 - uPrime;
+		}
+		else {
+			u = uPrime;
+		}
+	}
+	else {
+		v = Zi;
+		double uPrime = acos(Xi) / 2 / PI;
+		u = Yi < 0 ? 1 - uPrime : uPrime;
+	}
 }

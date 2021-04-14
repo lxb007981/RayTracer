@@ -17,6 +17,7 @@
 #include <FL/fl_file_chooser.H>		// FLTK file chooser
 
 #include "TraceGLWindow.h"
+#include "../vecmath/vecmath.h"
 
 class TraceUI {
 public:
@@ -45,6 +46,9 @@ public:
 	Fl_Light_Button*	m_motionBlurButton;
 	Fl_Light_Button*	m_glossyReflectionButton;
 	Fl_Light_Button*	m_depthOfFieldButton;
+	Fl_Light_Button*	m_textureButton;
+	Fl_Light_Button*	m_bumpMappingButton;
+
 	Fl_Slider*			m_focalLengthSlider;
 	Fl_Slider*			m_apertureSizeSlider;
 
@@ -63,14 +67,25 @@ public:
 	int			getDepth();
 	double		getThreshold();
 	bool		getEnableBackground();
-
+	bool		getEnableTexture();
+	bool		getEnableBumpMap();
+	bool		textureLoaded();
+	bool		normalLoaded();
+	vec3f		getTexturePixel(double x, double y);
 private:
 	RayTracer*	raytracer;
 
 	int			m_nSize;
 	int			m_nDepth;
+	int			m_nTextureWidth;
+	int			m_nTextureHeight;
+
 	double		m_dThreshold;
 	bool		m_bEnableBackground;
+	bool		m_bEnableTexture;
+	bool		m_bEnableBumpMap;
+	bool		m_bTextureLoaded;
+	bool		m_bNormalLoaded;
 
 	double		constantAttenuationCoeff;
 	double		linearAttenuationCoeff;
@@ -99,6 +114,10 @@ private:
 	static void cb_load_scene(Fl_Menu_* o, void* v);
 	static void cb_load_background(Fl_Menu_* o, void* v);
 	static void cb_enable_background(Fl_Widget* o, void* v);
+	static void cb_enable_bump_map(Fl_Widget* o, void* v);
+	static void cb_load_texture(Fl_Menu_* o, void* v);
+	static void cb_enable_texture(Fl_Widget* o, void* v);
+	static void cb_load_normal(Fl_Menu_* o, void* v);
 	static void cb_save_image(Fl_Menu_* o, void* v);
 	static void cb_exit(Fl_Menu_* o, void* v);
 	static void cb_about(Fl_Menu_* o, void* v);
