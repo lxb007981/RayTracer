@@ -19,6 +19,9 @@
 #include "../SceneObjects/Cylinder.h"
 #include "../SceneObjects/Sphere.h"
 #include "../SceneObjects/Square.h"
+#include "../SceneObjects/Hyperboloid.h"
+#include "../SceneObjects/ElliParaboloid.h"
+
 #include "../scene/light.h"
 
 typedef map<string,Material*> mmap;
@@ -326,6 +329,13 @@ static void processGeometry( string name, Obj *child, Scene *scene,
 		} else if( name == "square" ) {
 			obj = new Square( scene, mat );
 		}
+		
+		else if (name == "ElliParaboloid") {
+			obj = new ElliParaboloid(scene, mat);
+		}
+		else if (name == "Hyperboloid") {
+			obj = new Hyperboloid(scene, mat);
+		}
 
         obj->setTransform(transform);
 		scene->add(obj);
@@ -586,6 +596,8 @@ static void processObject( Obj *obj, Scene *scene, mmap& materials )
 				name == "scale" ||
 				name == "transform" ||
                 name == "trimesh" ||
+				name == "Hyperboloid" || 
+				name == "ElliParaboloid" ||
                 name == "polymesh") { // polymesh is for backwards compatibility.
 		processGeometry( name, child, scene, materials, &scene->transformRoot);
 		//scene->add( geo );
