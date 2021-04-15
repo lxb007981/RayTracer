@@ -21,7 +21,7 @@
 #include "../SceneObjects/Square.h"
 #include "../SceneObjects/Hyperboloid.h"
 #include "../SceneObjects/ElliParaboloid.h"
-
+#include "../SceneObjects/Medeorite.h"
 #include "../scene/light.h"
 
 typedef map<string,Material*> mmap;
@@ -581,11 +581,41 @@ static void processObject( Obj *obj, Scene *scene, mmap& materials )
 			tupleToVec(getColorField(child)),
 			constant, linear, quadratic, int(gamma)));
 	}
-	else if (name=="ambient_light"){
+	else if (name == "ambient_light") {
 		if (child == NULL) {
 			throw ParseError("No info for ambient_light");
 		}
 		scene->setAmbientLight(tupleToVec(getColorField(child)));
+	} else if (name=="meteorite"){
+
+		Material* mat = getMaterial(getField(child, "material"), materials);
+		vec3f position = tupleToVec(getField(child, "position"));
+		vec3f direction = tupleToVec(getField(child, "direction"));
+		vec3f startColorMin = tupleToVec(getField(child, "startColorMin"));
+		vec3f startColorMax = tupleToVec(getField(child, "startColorMax"));
+		vec3f endColorMin = tupleToVec(getField(child, "endColorMin"));
+		vec3f endColorMax = tupleToVec(getField(child, "endColorMax"));
+		double force = 0.0;
+		double minLife = 0;
+		double maxLife = 0;
+		double numEmit = 0;
+		double maxNumParticles = 0;
+		double maxSpeed = 0.0;
+		double minSpeed = 0.0;
+		maybeExtractField(child, "force", force);
+		maybeExtractField(child, "minLife", minLife);
+		maybeExtractField(child, "maxLife", maxLife);
+		maybeExtractField(child, "numEmit", numEmit);
+		maybeExtractField(child, "maxNumParticles", maxNumParticles);
+		maybeExtractField(child, "maxSpeed", maxSpeed);
+		maybeExtractField(child, "minSpeed", minSpeed);
+
+		MedeoriteObject* m = new MedeoriteObject(scene, mat, position, direction, startColorMin, startColorMax,
+			endColorMin, endColorMax, force, int(minLife), int(maxLife), int(numEmit), int(maxNumParticles), maxSpeed, minSpeed);
+		for (int i = 0; i < 40; i++) {
+			m->iteration();
+		}
+
 	} else if( 	name == "sphere" ||
 				name == "box" ||
 				name == "cylinder" ||
