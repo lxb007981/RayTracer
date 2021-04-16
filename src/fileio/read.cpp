@@ -710,6 +710,7 @@ static Material *processMaterial( Obj *child, mmap *bindings )
 {
     Material *mat;
     mat = new Material();
+	mat->kd = vec3f(1.0, 1.0, 1.0);
     if( hasField( child, "emissive" ) ) {
         mat->ke = tupleToVec( getField( child, "emissive" ) );
     }

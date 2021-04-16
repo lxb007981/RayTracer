@@ -117,8 +117,14 @@ Segments* CSGNode::intersectLocal(const ray& r) const
 			return result; 
 		}
 
-		Segments* rightSeg = right->intersectLocal(r);
 		Segments* leftSeg = left->intersectLocal(r);
+		if (leftSeg->points.empty() && op != CSG_OPERATOR::CSG_UNION) {
+			return leftSeg;
+		}
+		Segments* rightSeg = right->intersectLocal(r);
+		if (rightSeg->points.empty() && op == CSG_OPERATOR::CSG_INTERSECT) {
+			return rightSeg;
+		}
 		leftSeg->merge(*rightSeg, op);
 		//delete rightSeg;
 		return leftSeg;
