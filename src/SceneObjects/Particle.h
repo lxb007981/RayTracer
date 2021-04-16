@@ -13,8 +13,8 @@ public:
 	void setDir(vec3f direction) { dir = direction; }
 	void setColor(vec3f col) { 
 		color = col;
-		material->kd = col;
-		material->ka = col;
+		material->kd = color;
+		material->ka = color;
 	}
 	void setPrevColor(vec3f col) { prevColor = col; }
 	void setLife(int l) { life = l; }
@@ -31,9 +31,9 @@ public:
 	TransformNode* getTransform(){
 		TransformNode* transform = & scene->transformRoot;		
 		mat4f transformation(
-			vec4f(0.015, 0.0, 0.0, pos[0]),
-			vec4f(0.0, 0.015, 0.0, pos[1]),
-			vec4f(0.0, 0.0, 0.015, pos[2]),
+			vec4f(0.02, 0.0, 0.0, pos[0]),
+			vec4f(0.0, 0.02, 0.0, pos[1]),
+			vec4f(0.0, 0.0, 0.02, pos[2]),
 			vec4f(0.0, 0.0, 0.0, 1.0));
 		return transform->createChild(transformation);
 	}

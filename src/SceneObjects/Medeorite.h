@@ -14,23 +14,26 @@ public:
 		startColorMax(sCMax),endColorMax(eCMax), force(vec3f(Eforce, Eforce, Eforce)), minLife(minL), maxLife(maxL),
 		numEmit(nEmit), maxNumParticles(maxNParticles), maxSpeed(maxS), minSpeed(minS){
 		
+		timestep = 0;
+		radius = 0.2;
 		yaw = atan2(direction[0], -direction[2]);
 		yawVar = PI/4;
 		float projectionLength = sqrt(direction[0]*direction[0] + direction[2]*direction[2]);
 		pitch = atan2(direction[1], projectionLength);
 		pitchVar = PI/4;
-		speed = (maxSpeed) / 2;
+		speed = (maxSpeed + minSpeed) / 3;
 		speedVar = (maxSpeed - minSpeed) / 2;
 		emitVar = int(numEmit / 4);
 		life = maxLife;
-		lifeVar = int((maxLife - minLife) / 4);
-		startColor = (startColorMax + startColorMin)/2;
+		lifeVar = minLife;
+		startColor = startColorMax;
 		startColorVar = (startColorMax - startColorMin) / 4;
-		endColor = (endColorMax+ endColorMin)/2;
+		endColor = endColorMin;
 		endColorVar = (endColorMax - endColorMin) / 4;
 	}
 	bool addParticle();
-	bool updateParticle(Particle* particle);
+	bool addParticleRecursive();
+	bool updateParticleRecursive(Particle* particle);
 	void iteration();
 	void emit();
 
@@ -38,6 +41,7 @@ public:
 private:
 	Scene* scene;
 	Material* material;
+	double radius;
 	vec3f position;
 	vec3f direction;
 	vec3f startColorMin;
@@ -51,6 +55,8 @@ private:
 	int maxNumParticles;
 	double maxSpeed;
 	double minSpeed;
+
+	int timestep;
 
 	// TRANSFORMATION INFO
 	float yaw, yawVar; // YAW AND VARIATION

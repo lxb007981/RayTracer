@@ -33,6 +33,7 @@ inline double maximum( double a, double b )
 
 vec3f sampleFromHemisphere(vec3f reflect, vec3f norm, double scatter);
 vec3f samplePointsAround(vec3f point, vec3f norm, vec3f dir, double radius);
+vec3f samplePointsAround(vec3f point, double radius);
 
 class vec3f
 {

@@ -612,7 +612,7 @@ static void processObject( Obj *obj, Scene *scene, mmap& materials )
 
 		MedeoriteObject* m = new MedeoriteObject(scene, mat, position, direction, startColorMin, startColorMax,
 			endColorMin, endColorMax, force, int(minLife), int(maxLife), int(numEmit), int(maxNumParticles), maxSpeed, minSpeed);
-		for (int i = 0; i < 40; i++) {
+		for (int i = 0; i < int(maxLife)+10; i++) {
 			m->iteration();
 		}
 

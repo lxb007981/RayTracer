@@ -262,7 +262,7 @@ public:
 	void remove(Geometry* obj)
 	{
 		objects.remove(obj);
-		delete obj; // This is dangerous and might brake. Try to consume less memory
+		//delete obj; // This is dangerous and might brake. Try to consume less memory
 	}
 	void add( Light* light )
 	{ lights.push_back( light ); }
