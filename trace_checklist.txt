@@ -10,21 +10,21 @@ W antialiasing by supersampling			yes
 +W jittering					yes
 B spot lights					yes
 B background image				yes
-B accelerate shadow atteuation			yes
+B accelerate shadow atteuation			yes (terminate tracing shadow ray if one object in the path is non-transparent)
 B overlapping tranparent objects		yes
-BW texture mapping (diffuse and transparent)	yes
+BW texture mapping (diffuse and transparent)	yes (diffuse property)
 BW antialiasing by adaptive supersampling	yes
-BW Warn model					yes (use warnpointlight.ray implemtened versatile light, did not implement slabs)
-2B bump mapping					yes
+BW Warn model				yes (use warnpointlight.ray implemtened versatile light, did not implement slabs)
+2B bump mapping				yes (load "worldmap_normal.bmp")
 2B solid/procedural texture			yes (coloboard and wood texture implemented. Load any basic 3D geometry and turn on solid switch)
 2B new geometry (quadrics)			yes
-2B height fields				yes
+2B height fields				yes (directly load "hf_64_grey.bmp" and render)
 2B first 					yes
 1.5B next for each Dof, soft shadows, 		yes [corrected 04/16/21]
      motion blur, glossy reflection		yes
 3B high lever geometry (e.g. metaballs)		no
 3B ray-intersection optimization		no
-4B realistic shading model			yes
-4B CSG						yes
+4B realistic shading model			yes (Fresnel coefficient)
+4B CSG					yes (load "csg_union.ray", "csg_intersect.ray", "csg_minus.ray")
 4B particle systems				yes (use medeorite.ray provided)
 4B caustics					no
