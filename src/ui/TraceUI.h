@@ -75,6 +75,7 @@ public:
 	bool		getEnableBumpMap();
 	bool		getEnableFresnel();
 	bool		textureLoaded();
+	void		loadTextureExternal(const char* newfile);
 	bool		normalLoaded();
 	vec3f		getTexturePixel(double x, double y);
 	vec3f		getSolidTexturePixel(vec3f position, bool woordOrColorBoard);
@@ -132,6 +133,7 @@ private:
 	static void cb_enable_solid_texture(Fl_Widget* o, void* v);
 	static void cb_change_solid_texture(Fl_Widget* o, void* v);
 	static void cb_load_normal(Fl_Menu_* o, void* v);
+	static void cb_load_height(Fl_Menu_* o, void* v);
 	static void cb_save_image(Fl_Menu_* o, void* v);
 	static void cb_exit(Fl_Menu_* o, void* v);
 	static void cb_about(Fl_Menu_* o, void* v);

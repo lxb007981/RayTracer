@@ -49,8 +49,10 @@ void TraceUI::cb_load_background(Fl_Menu_* o, void* v)
 	char* newfile = fl_file_chooser("Open Image?", "*.bmp", NULL);
 	if (newfile != NULL)
 	{
-		pUI->raytracer->loadBackground(newfile);
-		pUI->m_EnableBackgroundButton->activate();
+		if (pUI->raytracer->loadBackground(newfile))
+		{
+			pUI->m_EnableBackgroundButton->activate();
+		}
 	}
 }
 
@@ -72,8 +74,10 @@ void TraceUI::cb_load_texture(Fl_Menu_* o, void* v)
 	char* newfile = fl_file_chooser("Open Image?", "*.bmp", NULL);
 	if (newfile != NULL)
 	{
-		pUI->raytracer->loadTexture(newfile);
-		pUI->m_bTextureLoaded = true;
+		if (pUI->raytracer->loadTexture(newfile))
+		{
+			pUI->m_bTextureLoaded = true;
+		}
 	}
 }
 
@@ -283,6 +287,26 @@ void TraceUI::cb_motionBlur(Fl_Widget* o, void* v)
 	pUI->raytracer->setMotionBlur(pUI->motionBlur);
 }
 
+void TraceUI::cb_load_height(Fl_Menu_* o, void* v)
+{
+	TraceUI* pUI = whoami(o);
+
+	char* newfile = fl_file_chooser("Open Height Map?", "*.bmp", NULL);
+
+	if (newfile != NULL) {
+		char buf[256];
+
+		if (pUI->raytracer->loadHeightMap(newfile)) {
+			sprintf(buf, "Height Map <%s>", newfile);
+			done = true;	// terminate the previous rendering
+		}
+		else {
+			sprintf(buf, "Height Map <Not Loaded>");
+		}
+		pUI->m_mainWindow->label(buf);
+	}
+}
+
 void TraceUI::cb_glossyReflection(Fl_Widget* o, void* v)
 {
 	TraceUI* pUI = (TraceUI*)(o->user_data());
@@ -449,6 +473,17 @@ bool TraceUI::textureLoaded()
 	return m_bTextureLoaded;
 }
 
+void TraceUI::loadTextureExternal(const char* newfile)
+{
+	if (newfile != NULL)
+	{
+		if (raytracer->loadTexture(newfile))
+		{
+			m_bTextureLoaded = true;
+		}
+	}
+}
+
 bool TraceUI::normalLoaded()
 {
 	return m_bNormalLoaded;
@@ -472,6 +507,7 @@ Fl_Menu_Item TraceUI::menuitems[] = {
 		{ "&Load Background",		FL_ALT + 'b', (Fl_Callback *)TraceUI::cb_load_background },
 		{ "&Load Texture Image",	FL_ALT + 't', (Fl_Callback*)TraceUI::cb_load_texture },
 		{ "&Load Normal",			FL_ALT + 'n', (Fl_Callback*)TraceUI::cb_load_normal },
+		{ "&Load HField Map",		FL_ALT + 'h', (Fl_Callback*)TraceUI::cb_load_height },
 		{ "&Save Image...",			FL_ALT + 's', (Fl_Callback *)TraceUI::cb_save_image },
 		{ "&Exit",					FL_ALT + 'e', (Fl_Callback *)TraceUI::cb_exit },
 		{ 0 },

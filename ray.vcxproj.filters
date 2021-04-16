@@ -114,6 +114,9 @@
     <ClCompile Include="src\SceneObjects\trimesh.cpp">
       <Filter>Source Files\SceneObjects</Filter>
     </ClCompile>
+    <ClCompile Include="src\SceneObjects\CSG.cpp">
+      <Filter>Source Files\SceneObjects</Filter>
+    </ClCompile>
     <ClCompile Include="src\SceneObjects\Medeorite.cpp">
       <Filter>Source Files\SceneObjects</Filter>
     </ClCompile>
@@ -182,16 +185,19 @@
     <ClInclude Include="src\SceneObjects\trimesh.h">
       <Filter>Header Files\SceneObjects.</Filter>
     </ClInclude>
-    <ClInclude Include="src\SceneObjects\Medeorite.h">
+    <ClInclude Include="src\SceneObjects\CSG.h">
       <Filter>Header Files\SceneObjects.</Filter>
     </ClInclude>
-    <ClInclude Include="src\SceneObjects\Particle.h">
+    <ClInclude Include="src\SceneObjects\Hyperboloid.h">
       <Filter>Header Files\SceneObjects.</Filter>
     </ClInclude>
     <ClInclude Include="src\SceneObjects\ElliParaboloid.h">
       <Filter>Header Files\SceneObjects.</Filter>
     </ClInclude>
-    <ClInclude Include="src\SceneObjects\Hyperboloid.h">
+    <ClInclude Include="src\SceneObjects\Medeorite.h">
+      <Filter>Header Files\SceneObjects.</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SceneObjects\Particle.h">
       <Filter>Header Files\SceneObjects.</Filter>
     </ClInclude>
   </ItemGroup>
