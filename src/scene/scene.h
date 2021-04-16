@@ -48,6 +48,7 @@ public:
 	// does the box contain this point?
 	bool intersects(const vec3f& point) const;
 
+	void Uni(const BoundingBox& other);
 	// if the ray hits the box, put the "t" value of the intersection
 	// closest to the origin in tMin and the "t" value of the far intersection
 	// in tMax and return true, else return false.

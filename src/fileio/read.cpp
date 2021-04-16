@@ -21,8 +21,14 @@
 #include "../SceneObjects/Square.h"
 #include "../SceneObjects/Hyperboloid.h"
 #include "../SceneObjects/ElliParaboloid.h"
+#include "../SceneObjects/CSG.h"
 
 #include "../scene/light.h"
+#include "bitmap.h"
+#include <Fl/fl_ask.h>
+#include "../ui/TraceUI.h"
+
+extern TraceUI* traceUI;
 
 typedef map<string,Material*> mmap;
 
@@ -35,11 +41,15 @@ static void processGeometry( string name, Obj *child, Scene *scene,
 	const mmap& materials, TransformNode *transform );
 static void processTrimesh( string name, Obj *child, Scene *scene,
                                      const mmap& materials, TransformNode *transform );
+static CSGTree* processCSGGeometry( Obj* obj, Scene* scene, 
+									 const mmap& materials, TransformNode *tranform);
+static CSGTree* processCSGGeometry( string name, Obj* child, Scene* scene, 
+									 const mmap& materials, TransformNode *transform);
+
 static void processCamera( Obj *child, Scene *scene );
 static Material *getMaterial( Obj *child, const mmap& bindings );
 static Material *processMaterial( Obj *child, mmap *bindings = NULL );
 static void verifyTuple( const mytuple& tup, size_t size );
-
 Scene *readScene( const string& filename )
 {
 	ifstream ifs( filename.c_str() );
@@ -54,6 +64,64 @@ Scene *readScene( const string& filename )
 		cout << "Parse error: " << pe << endl;
 		return NULL;
 	}
+}
+
+Scene* readHeight(const string& filename)
+{
+	int width, height;
+	unsigned char* heightMap;
+	heightMap = readBMP(filename.c_str(), width, height);
+	if (!heightMap)
+	{
+		fl_alert("Error loading height map\n");
+		return false;
+	}
+
+	Scene* scene = new Scene();
+	Material* mat = new Material();
+	mat->kd = vec3f(1.0, 1.0, 1.0);
+	Trimesh* trimesh = new Trimesh(scene, mat, &scene->transformRoot);
+	size_t location;
+	size_t leftLocation;
+	size_t upperLocation;
+	size_t upperLeftLocation;
+	size_t pointer;
+	double r, g, b, h;
+	for (size_t y = 0; y < height; y++)
+	{
+		for (size_t x = 0; x < width; x++)
+		{
+			location = y * width + x;
+			leftLocation = location - 1;
+			upperLeftLocation = location - 1 - width;
+			upperLocation = location - width;
+			pointer = location * 3;
+			r = heightMap[pointer];
+			g = heightMap[pointer + 1];
+			b = heightMap[pointer + 2];
+			h = (0.299 * r + 0.587 * g + 0.114 * b ) / 64.0;
+			trimesh->addVertex(vec3f(x, y, h));
+			if (x > 0 && y > 0) {													//.
+				trimesh->addFace(location, leftLocation, upperLeftLocation);		//. .
+				
+				trimesh->addFace(location, upperLeftLocation, upperLocation);		//. .
+			}																		//  .
+		}
+	}
+
+	char* error;
+	if (error = trimesh->doubleCheck())
+		throw ParseError(error);
+	scene->add(trimesh);
+	PointLight* pointLight = new PointLight(scene, vec3f(width, height, 10), vec3f(1.0, 1.0, 1.0), 0, 0, 0);
+	scene->add(pointLight);
+	vec3f mapCenter(width, height, 2.0);
+	mapCenter = mapCenter / 2 - vec3f(0.5, 0.5, 0.5);
+	double cameraDisplacement = (double)width + 3.0;
+	vec3f eyePosition = vec3f(0, -cameraDisplacement, 2 * cameraDisplacement) + mapCenter;
+	scene->getCamera()->setEye(eyePosition);
+	scene->getCamera()->setLook((mapCenter - eyePosition).normalize(), vec3f(0, 0, 1));
+	return scene;
 }
 
 Scene *readScene( istream& is )
@@ -298,12 +366,12 @@ static void processGeometry( string name, Obj *child, Scene *scene,
         processTrimesh( name, child, scene, materials, transform);
     } else {
 		SceneObject *obj = NULL;
-       	Material *mat;
-        
-        //if( hasField( child, "material" ) )
-        mat = getMaterial(getField( child, "material" ), materials );
-        //else
-        //    mat = new Material();
+       	Material *mat = new Material();
+        mat->kd = vec3f(1.0, 1.0, 1.0);
+		if (hasField(child, "material"))
+		{
+			mat = getMaterial(getField(child, "material"), materials);
+		}
 
 		if( name == "sphere" ) {
 			obj = new Sphere( scene, mat );
@@ -336,7 +404,32 @@ static void processGeometry( string name, Obj *child, Scene *scene,
 		else if (name == "Hyperboloid") {
 			obj = new Hyperboloid(scene, mat);
 		}
-
+		else if (name == "CSG") {
+			const mytuple& tup = getField(child, "combine")->getTuple();
+			verifyTuple(tup, 3);
+			CSGTree* lt = processCSGGeometry(tup[0], scene, materials, transform);
+			CSGTree* rt = processCSGGeometry(tup[2], scene, materials, transform);
+			string op = tup[1]->getString();
+			CSG_OPERATOR csgOP;
+			if (op == "INTERSECT")
+			{
+				csgOP = CSG_OPERATOR::CSG_INTERSECT;
+			}
+			else if (op == "UNION")
+			{
+				csgOP = CSG_OPERATOR::CSG_UNION;
+			}
+			else if (op == "MINUS")
+			{
+				csgOP = CSG_OPERATOR::CSG_MINUS;
+			}
+			else { 
+				throw ParseError(string("invalid CSG operator")); 
+			}
+			
+			lt = lt->merge(rt, csgOP);
+			obj = new CSG(scene, mat, lt);
+		}
         obj->setTransform(transform);
 		scene->add(obj);
 	}
@@ -405,6 +498,190 @@ static void processTrimesh( string name, Obj *child, Scene *scene,
     scene->add(tmesh);
 }
 
+CSGTree* processCSGGeometry(Obj* obj, Scene* scene, const mmap& materials, TransformNode* tranform)
+{
+	string name;
+	Obj* child;
+
+	if (obj->getTypeName() == "id")
+	{
+		name = obj->getID();
+		child = NULL;
+	}
+	else if (obj->getTypeName() == "named")
+	{
+		name = obj->getName();
+		child = obj->getChild();
+	}
+	else
+	{
+		ostrstream oss;
+		oss << "Unknow input object";
+		obj->printOn(oss);
+		throw ParseError(string(oss.str()));
+	}
+
+	return processCSGGeometry(name, child, scene, materials, tranform);
+}
+
+CSGTree* processCSGGeometry(string name, Obj* child, Scene* scene, const mmap& materials, TransformNode* transform)
+{
+	if (name == "translate")
+	{
+		const mytuple& tup = child->getTuple();
+		verifyTuple(tup, 4);
+		return processCSGGeometry(	tup[3], 
+							scene, 
+							materials,
+							transform->createChild(mat4f::translate( vec3f(	tup[0]->getScalar(),
+																			tup[1]->getScalar(),
+																			tup[2]->getScalar()))));
+	}
+	else if (name == "rotate")
+	{
+		const mytuple& tup = child->getTuple();
+		verifyTuple(tup, 5);
+		return processCSGGeometry(tup[4],
+			scene,
+			materials,
+			transform->createChild(mat4f::rotate(vec3f(	tup[0]->getScalar(),
+														tup[1]->getScalar(),
+														tup[2]->getScalar()),
+														tup[3]->getScalar())));
+	}
+	else if (name == "scale")
+	{
+		const mytuple& tup = child->getTuple();
+		if (tup.size() == 2) {
+			double sc = tup[0]->getScalar();
+			return processCSGGeometry(tup[1],
+				scene,
+				materials,
+				transform->createChild(mat4f::scale(vec3f(sc, sc, sc))));
+		}
+		else {
+			verifyTuple(tup, 4);
+			return processCSGGeometry(tup[3],
+				scene,
+				materials,
+				transform->createChild(mat4f::scale(vec3f(tup[0]->getScalar(),
+					tup[1]->getScalar(),
+					tup[2]->getScalar()))));
+		}
+	}
+	else if (name == "transform") {
+		const mytuple& tup = child->getTuple();
+		verifyTuple(tup, 5);
+
+		const mytuple& l1 = tup[0]->getTuple();
+		const mytuple& l2 = tup[1]->getTuple();
+		const mytuple& l3 = tup[2]->getTuple();
+		const mytuple& l4 = tup[3]->getTuple();
+		verifyTuple(l1, 4);
+		verifyTuple(l2, 4);
+		verifyTuple(l3, 4);
+		verifyTuple(l4, 4);
+
+		return processCSGGeometry(tup[4],
+			scene,
+			materials,
+			transform->createChild(mat4f(vec4f(	l1[0]->getScalar(),
+												l1[1]->getScalar(),
+												l1[2]->getScalar(),
+												l1[3]->getScalar()),
+				vec4f(l2[0]->getScalar(),
+					l2[1]->getScalar(),
+					l2[2]->getScalar(),
+					l2[3]->getScalar()),
+				vec4f(l3[0]->getScalar(),
+					l3[1]->getScalar(),
+					l3[2]->getScalar(),
+					l3[3]->getScalar()),
+				vec4f(l4[0]->getScalar(),
+					l4[1]->getScalar(),
+					l4[2]->getScalar(),
+					l4[3]->getScalar()))));
+	}
+	else {
+		SceneObject* obj = NULL;
+		Material* mat = new Material();
+		mat->kd = vec3f(1.0, 1.0, 1.0);
+
+		if (hasField(child, "material"))
+		{
+			mat = getMaterial(getField(child, "material"), materials);
+		}
+
+		if (name == "sphere") {
+			obj = new Sphere(scene, mat);
+		}
+		else if (name == "box") {
+			obj = new Box(scene, mat);
+		}
+		else if (name == "cylinder") {
+			// Similar as cone, cylinder can also be capped
+			bool capped = true;
+			maybeExtractField(child, "capped", capped);
+			obj = new Cylinder(scene, mat, capped);
+		}
+		else if (name == "cone") {
+			double height = 1.0;
+			double bottom_radius = 1.0;
+			double top_radius = 0.0;
+			bool capped = true;
+
+			maybeExtractField(child, "height", height);
+			maybeExtractField(child, "bottom_radius", bottom_radius);
+			maybeExtractField(child, "top_radius", top_radius);
+			maybeExtractField(child, "capped", capped);
+
+			obj = new Cone(scene, mat, height, bottom_radius, top_radius, capped);
+		}
+		else if (name == "square") {
+			obj = new Square(scene, mat);
+		}
+		else if (name == "CSG")
+		{
+			const mytuple& tup = child->getTuple();
+			verifyTuple(tup, 3);
+			CSGTree* lt = processCSGGeometry(tup[0], scene, materials, transform);
+			CSGTree* rt = processCSGGeometry(tup[2], scene, materials, transform);
+			string op = tup[1]->getString();
+			CSG_OPERATOR csgOP;
+			if (op == "INTERSECT")
+			{
+				csgOP = CSG_OPERATOR::CSG_INTERSECT;
+			}
+			else if (op == "UNION")
+			{
+				csgOP = CSG_OPERATOR::CSG_UNION;
+			}
+			else if (op == "MINUS")
+			{
+				csgOP = CSG_OPERATOR::CSG_MINUS;
+			}
+			else {
+				throw ParseError(string("invalid CSG operator"));
+			}
+			//delete rt;
+			lt = lt->merge(rt, csgOP);
+			return lt;
+		}
+		else {
+			throw ParseError(string("invalid primitive for CSG"));
+		}
+		// for a csg leaf object
+		obj->setTransform(transform);
+		obj->ComputeBoundingBox();
+		CSGNode* node = new CSGNode;
+		node->leaf = true;
+		node->object = obj;
+		CSGTree* result = new CSGTree(node);
+		return result;
+	}
+
+}
+
 static Material *getMaterial( Obj *child, const mmap& bindings )
 {
 	string tfield = child->getTypeName();
@@ -432,7 +709,6 @@ static Material *processMaterial( Obj *child, mmap *bindings )
 {
     Material *mat;
     mat = new Material();
-	
     if( hasField( child, "emissive" ) ) {
         mat->ke = tupleToVec( getField( child, "emissive" ) );
     }
@@ -442,8 +718,17 @@ static Material *processMaterial( Obj *child, mmap *bindings )
     if( hasField( child, "specular" ) ) {
         mat->ks = tupleToVec( getField( child, "specular" ) );
     }
-    if( hasField( child, "diffuse" ) ) {
-        mat->kd = tupleToVec( getField( child, "diffuse" ) );
+	if (hasField(child, "diffuse")) {
+		Obj* diffuse = getField(child, "diffuse");
+		if (diffuse->getTypeName() == "named" && diffuse->getName() == "map") {
+			Obj* diffuseChild = diffuse->getChild();
+			const mytuple& tup = diffuseChild->getTuple();
+			string texture = tup[0]->getString();
+			traceUI->loadTextureExternal(texture.c_str());
+		}
+		else {
+			mat->kd = tupleToVec(diffuse);
+		}
     }
     if( hasField( child, "reflective" ) ) {
         mat->kr = tupleToVec( getField( child, "reflective" ) );
@@ -598,6 +883,7 @@ static void processObject( Obj *obj, Scene *scene, mmap& materials )
                 name == "trimesh" ||
 				name == "Hyperboloid" || 
 				name == "ElliParaboloid" ||
+				name == "CSG" ||
                 name == "polymesh") { // polymesh is for backwards compatibility.
 		processGeometry( name, child, scene, materials, &scene->transformRoot);
 		//scene->add( geo );

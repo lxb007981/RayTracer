@@ -26,6 +26,14 @@ bool BoundingBox::intersects(const vec3f& point) const
 		 (point[0] - RAY_EPSILON <= max[0]) && (point[1] - RAY_EPSILON <= max[1]) && (point[2] - RAY_EPSILON <= max[2]));
 }
 
+void BoundingBox::Uni(const BoundingBox& other) 
+{
+	for (int i = 0; i < 3; i++) {
+		min[i] = min[i] < other.min[i] ? min[i] : other.min[i];
+		max[i] = max[i] > other.max[i] ? max[i] : other.max[i];
+	}
+}
+
 // if the ray hits the box, put the "t" value of the intersection
 // closest to the origin in tMin and the "t" value of the far intersection
 // in tMax and return true, else return false.

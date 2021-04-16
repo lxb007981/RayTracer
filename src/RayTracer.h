@@ -25,10 +25,11 @@ public:
 	void tracePixel( int i, int j );
 	double computeFresnelCoeff(double cosI, double lastIndex, double currentIndex);
 
-	void loadBackground(char* iname);
-	void loadTexture(char* iname);
+	bool loadBackground(char* iname);
+	bool loadTexture(const char* iname);
 	bool loadNormal(char* iname);
 	bool loadScene( char* fn );
+	bool loadHeightMap( char* fn);
 	bool sceneLoaded();
 	void setDistAtteCoeff(double constant, double linear, double quadratic);
 	void setAmbientCoeff(double ambientCoeff);

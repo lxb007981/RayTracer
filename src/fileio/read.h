@@ -6,7 +6,8 @@
 
 #include "../scene/scene.h"
 
-Scene *readScene( const string& filename );
+Scene* readScene(const string& filename);
+Scene* readHeight(const string& filename);
 Scene *readScene( istream& is );
 
 #endif // __READ_H__

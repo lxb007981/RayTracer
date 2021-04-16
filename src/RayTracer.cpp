@@ -278,24 +278,28 @@ bool RayTracer::sceneLoaded()
 	return m_bSceneLoaded;
 }
 
-void RayTracer::loadBackground(char* iname)
+bool RayTracer::loadBackground(char* iname)
 {
 	unsigned char* data = NULL;
 	data = readBMP(iname, background_width, background_height);
 	if (data) {
 		if (background) delete[] background;
 		background = data;
+		return true;
 	}
+	return false;
 }
 
-void RayTracer::loadTexture(char* iname)
+bool RayTracer::loadTexture(const char* iname)
 {
 	unsigned char* data = NULL;
 	data = readBMP(iname, texture_width, texture_height);
-	if (data) {
-		if (texture) delete[] texture;
+	if (data!=NULL) {
+		if (texture) { delete[] texture; }
 		texture = data;
+		return true;
 	}
+	return false;
 }
 
 bool RayTracer::loadNormal(char* iname)
@@ -440,6 +444,37 @@ bool RayTracer::loadScene( char* fn )
 	
 	// Add any specialized scene loading code here
 	
+	m_bSceneLoaded = true;
+
+	return true;
+}
+
+bool RayTracer::loadHeightMap(char* fn)
+{
+	try
+	{
+		scene = readHeight(fn);
+	}
+	catch (ParseError pe)
+	{
+		fl_alert("ParseError: %s\n", pe);
+		return false;
+	}
+
+	if (!scene)
+		return false;
+
+	buffer_width = 256;
+	buffer_height = (int)(buffer_width / scene->getCamera()->getAspectRatio() + 0.5);
+
+	bufferSize = buffer_width * buffer_height * 3;
+	buffer = new unsigned char[bufferSize];
+
+	// separate objects into bounded and unbounded
+	scene->initScene();
+
+	// Add any specialized scene loading code here
+
 	m_bSceneLoaded = true;
 
 	return true;

@@ -172,6 +172,9 @@
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="src\SceneObjects\CSG.cpp" />
+    <ClCompile Include="src\SceneObjects\ElliParaboloid.cpp" />
+    <ClCompile Include="src\SceneObjects\Hyperboloid.cpp" />
     <ClCompile Include="src\ui\TraceGLWindow.cpp">
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -277,6 +280,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\RayTracer.h" />
+    <ClInclude Include="src\SceneObjects\CSG.h" />
+    <ClInclude Include="src\SceneObjects\ElliParaboloid.h" />
+    <ClInclude Include="src\SceneObjects\Hyperboloid.h" />
     <ClInclude Include="src\ui\TraceGLWindow.h" />
     <ClInclude Include="src\ui\TraceUI.h" />
     <ClInclude Include="src\fileio\bitmap.h" />
