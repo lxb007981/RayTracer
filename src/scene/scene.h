@@ -260,6 +260,11 @@ public:
 		obj->ComputeBoundingBox();
 		objects.push_back( obj );
 	}
+	void remove(Geometry* obj)
+	{
+		objects.remove(obj);
+		//delete obj; // This is dangerous and might brake. Try to consume less memory
+	}
 	void add( Light* light )
 	{ lights.push_back( light ); }
 
@@ -282,8 +287,6 @@ public:
         
 	Camera *getCamera() { return &camera; }
 
-	
-
 private:
     list<Geometry*> objects;
 	list<Geometry*> nonboundedobjects;
@@ -292,7 +295,6 @@ private:
 	vec3f ambientLight;
     Camera camera;
 	double ambientCoeff;
-	
 	// Each object in the scene, provided that it has hasBoundingBoxCapability(),
 	// must fall within this bounding box.  Objects that don't have hasBoundingBoxCapability()
 	// are exempt from this requirement.

@@ -99,3 +99,14 @@ vec3f samplePointsAround(vec3f point, vec3f norm, vec3f dir, double radius) {
 	vec3f v = dir.cross(u);
 	return point + x * u * radius + y * v * radius;
 }
+
+vec3f samplePointsAround(vec3f point, double radius) {
+	double theta = rand() / (double)RAND_MAX * PI * 2;
+	double phi = (rand() / (double)RAND_MAX - 0.5) * PI;
+	double r = radius;//rand() / (double)RAND_MAX * radius;
+	vec3f result = point;
+	result[0] += r * cos(phi) * cos(theta);
+	result[1] += r * sin(phi);
+	result[2] += r * cos(phi) * sin(theta);
+	return result;
+}
