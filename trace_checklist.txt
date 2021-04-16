@@ -1,0 +1,29 @@
+Trace Bells and Whistles Checklist for Grading
+(submit ONLY if you have implemented any B&Ws in the following)
+
+HKUST login(s): xluap
+
+Delete yes/no when appropriate
+
+W adaptive termination				yes
+W antialiasing by supersampling			yes
++W jittering					yes
+B spot lights					yes
+B background image				yes
+B accelerate shadow atteuation			yes
+B overlapping tranparent objects		yes
+BW texture mapping (diffuse and transparent)	yes
+BW antialiasing by adaptive supersampling	yes
+BW Warn model					yes
+2B bump mapping					yes
+2B solid/procedural texture			no
+2B new geometry (quadrics)			yes
+2B height fields				yes
+2B first 					yes
+1.5B next for each Dof, soft shadows, 		yes [corrected 04/16/21]
+     motion blur, glossy reflection		yes
+3B high lever geometry (e.g. metaballs)		no
+3B ray-intersection optimization		no
+4B realistic shading model			yes
+4B CSG						yes
+4B caustics					no
