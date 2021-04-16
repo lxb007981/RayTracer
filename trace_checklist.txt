@@ -1,7 +1,7 @@
 Trace Bells and Whistles Checklist for Grading
 (submit ONLY if you have implemented any B&Ws in the following)
 
-HKUST login(s): xluap
+HKUST login(s): xluap, qmaai
 
 Delete yes/no when appropriate
 
@@ -14,9 +14,9 @@ B accelerate shadow atteuation			yes
 B overlapping tranparent objects		yes
 BW texture mapping (diffuse and transparent)	yes
 BW antialiasing by adaptive supersampling	yes
-BW Warn model					yes
+BW Warn model					yes (use warnpointlight.ray implemtened versatile light, did not implement slabs)
 2B bump mapping					yes
-2B solid/procedural texture			no
+2B solid/procedural texture			yes (coloboard and wood texture implemented. Load any basic 3D geometry and turn on solid switch)
 2B new geometry (quadrics)			yes
 2B height fields				yes
 2B first 					yes
@@ -26,4 +26,5 @@ BW Warn model					yes
 3B ray-intersection optimization		no
 4B realistic shading model			yes
 4B CSG						yes
+4B particle systems				yes (use medeorite.ray provided)
 4B caustics					no
