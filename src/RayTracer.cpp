@@ -340,6 +340,43 @@ vec3f RayTracer::getTexturePixel(double x, double y) {
 }
 
 
+vec3f RayTracer::getSolidTexturePixel(vec3f position, bool wood) {
+	
+	// Checkerboard texture
+	if (!wood) {
+		double Sx = 0.2;
+		double Sy = 0.2;
+		double Sz = 0.2;
+		int jump = (int(position[0] / Sx) + int(position[1] / Sy) + int(position[2] / Sz)) % 2;
+		if (jump == 0) return vec3f(0.0, 0.0, 0.0);
+		else return vec3f(1.0, 1.0, 1.0);
+	}
+	else {
+		// Wood Texture
+		mat4f rotation = mat4f::rotate(vec3f(1, 1, 1), PI / 3);
+		vec4f homoposition(position[0], position[1], position[2], 1);
+		homoposition = rotation * homoposition;
+		position[0] = homoposition[0] / homoposition[3];
+		position[1] = homoposition[1] / homoposition[3];
+		position[2] = homoposition[2] / homoposition[3];
+		double radiuss = sqrt(pow(position[0], 2) + pow(position[1], 2));
+		double theta;
+		if (position[2] == 0) {
+			theta = PI / 2;
+		}
+		else {
+			theta = atan(pow(radiuss, 2) / position[2]);
+		}
+		double content = radiuss / 0.5 + 2 * sin(theta / 2 + 2 * position[2]);
+		int ring = (int(content)) % 2;
+		vec3f lightBark(139, 69, 19);
+		vec3f darkBark(160, 82, 45);
+		vec3f result = lightBark + (darkBark - lightBark) * double(ring);
+		return result / 255.0;
+	}
+}
+
+
 
 vec3f RayTracer::getNormalPixel(double x, double y)
 {

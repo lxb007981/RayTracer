@@ -98,6 +98,19 @@ void TraceUI::cb_enable_texture(Fl_Widget* o, void* v)
 	pUI->m_bEnableTexture = !pUI->m_bEnableTexture;
 }
 
+void TraceUI::cb_enable_solid_texture(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->m_bEnableSolidTexture = !pUI->m_bEnableSolidTexture;;
+}
+
+void TraceUI::cb_change_solid_texture(Fl_Widget* o, void* v)
+{
+	TraceUI* pUI = (TraceUI*)(o->user_data());
+	pUI->solidTextureColorOrWood = !pUI->solidTextureColorOrWood;
+}
+
+
 void TraceUI::cb_enable_fresnel(Fl_Widget* o, void* v)
 {
 	TraceUI* pUI = (TraceUI*)(o->user_data());
@@ -416,6 +429,11 @@ bool TraceUI::getEnableTexture()
 	return m_bEnableTexture;
 }
 
+bool TraceUI::getEnableSolidTexture()
+{
+	return m_bEnableSolidTexture;
+}
+
 bool TraceUI::getEnableBumpMap()
 {
 	return m_bEnableBumpMap;
@@ -440,6 +458,11 @@ bool TraceUI::normalLoaded()
 vec3f TraceUI::getTexturePixel(double x, double y)
 {
 	return raytracer->getTexturePixel(x, y);
+}
+
+vec3f TraceUI::getSolidTexturePixel(vec3f position, bool woodOrColorboard)
+{
+	return raytracer->getSolidTexturePixel(position, woodOrColorboard);
 }
 
 // menu definition
@@ -475,6 +498,8 @@ TraceUI::TraceUI() {
 	m_bEnableBumpMap = false;
 	m_bEnableTexture = false;
 	m_bTextureLoaded = false;
+	m_bEnableSolidTexture = false;
+	solidTextureColorOrWood = false;
 	m_bNormalLoaded = false;
 	m_bFresnelEnabled = false;
 	superSample = FALSE;
@@ -696,6 +721,18 @@ TraceUI::TraceUI() {
 	m_fresnelButton->labelfont(FL_COURIER);
 	m_fresnelButton->labelsize(12);
 	m_fresnelButton->callback(cb_enable_fresnel);
+
+	m_solidTextureButton = new Fl_Light_Button(10, 440, 110, 25, "Solid Texture");
+	m_solidTextureButton->user_data((void*)(this));
+	m_solidTextureButton->labelfont(FL_COURIER);
+	m_solidTextureButton->labelsize(12);
+	m_solidTextureButton->callback(cb_enable_solid_texture);
+
+	m_solidTextureTypeButton = new Fl_Light_Button(125, 440, 150, 25, "Wood VS ColorBoard");
+	m_solidTextureTypeButton->user_data((void*)(this));
+	m_solidTextureTypeButton->labelfont(FL_COURIER);
+	m_solidTextureTypeButton->labelsize(12);
+	m_solidTextureTypeButton->callback(cb_change_solid_texture);
 
 	// install slider focal length aperture size	
 	m_focalLengthSlider = new Fl_Value_Slider(10, 360, 180, 20, "Focal Length");

@@ -49,6 +49,7 @@ public:
 	void setFocalLength(double val) { focalLength = val; };
 	void setApertureSize(int val) { apertureSize = val; };
 	vec3f getTexturePixel(double x, double y);
+	vec3f getSolidTexturePixel(vec3f position, bool wood);
 private:
 	unsigned char *buffer;
 	unsigned char *background;

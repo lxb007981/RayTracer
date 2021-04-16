@@ -144,6 +144,7 @@ public:
     // do not call directly - this should only be called by intersect()
 	virtual bool intersectLocal( const ray& r, isect& i ) const;
 	virtual void getTextureCoords(const isect& i, const vec3f& P, double& u, double& v) const {}
+	vec3f getGlobalToLocalCoords(vec3f position) const { return this->transform->globalToLocalCoords(position); }
 
 	virtual bool hasBoundingBoxCapability() const;
 	const BoundingBox& getBoundingBox() const { return bounds; }
@@ -193,7 +194,7 @@ public:
     virtual BoundingBox ComputeLocalBoundingBox() { return BoundingBox(); }
 
     void setTransform(TransformNode *transform) { this->transform = transform; };
-    
+
 	Geometry( Scene *scene ) 
 		: SceneElement( scene ) {}
 

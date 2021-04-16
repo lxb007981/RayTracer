@@ -74,6 +74,9 @@ vec3f Material::shade( Scene *scene, const ray& r, const isect& i, bool softShad
 		if (traceUI->getEnableTexture() && traceUI->textureLoaded()) {
 			diffuseTerm = prod(i.textureColor * max(L.dot(N), 0.0), opacity);
 		}
+		else if (traceUI->getEnableSolidTexture()) {
+			diffuseTerm = prod(i.textureColor * max(L.dot(N), 0.0), opacity);
+		}
 		else{
 			diffuseTerm = prod(kd * max(L.dot(N), 0.0), opacity);
 		}

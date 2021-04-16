@@ -47,6 +47,8 @@ public:
 	Fl_Light_Button*	m_glossyReflectionButton;
 	Fl_Light_Button*	m_depthOfFieldButton;
 	Fl_Light_Button*	m_textureButton;
+	Fl_Light_Button*	m_solidTextureButton;
+	Fl_Light_Button*	m_solidTextureTypeButton;
 	Fl_Light_Button*	m_bumpMappingButton;
 	Fl_Light_Button*	m_fresnelButton;
 
@@ -69,11 +71,15 @@ public:
 	double		getThreshold();
 	bool		getEnableBackground();
 	bool		getEnableTexture();
+	bool		getEnableSolidTexture();
 	bool		getEnableBumpMap();
 	bool		getEnableFresnel();
 	bool		textureLoaded();
 	bool		normalLoaded();
 	vec3f		getTexturePixel(double x, double y);
+	vec3f		getSolidTexturePixel(vec3f position, bool woordOrColorBoard);
+	bool        getSolidTextureType() { return solidTextureColorOrWood; }
+
 private:
 	RayTracer*	raytracer;
 
@@ -85,6 +91,7 @@ private:
 	double		m_dThreshold;
 	bool		m_bEnableBackground;
 	bool		m_bEnableTexture;
+	bool		m_bEnableSolidTexture;
 	bool		m_bEnableBumpMap;
 	bool		m_bTextureLoaded;
 	bool		m_bNormalLoaded;
@@ -96,6 +103,7 @@ private:
 	double      ambientCoeff;
 	double		lightDistance;
 
+	bool		solidTextureColorOrWood;
 	bool		superSample;
 	bool		adaptiveSuper;
 	bool		jitter;
@@ -121,6 +129,8 @@ private:
 	static void cb_enable_fresnel(Fl_Widget* o, void* v);
 	static void cb_load_texture(Fl_Menu_* o, void* v);
 	static void cb_enable_texture(Fl_Widget* o, void* v);
+	static void cb_enable_solid_texture(Fl_Widget* o, void* v);
+	static void cb_change_solid_texture(Fl_Widget* o, void* v);
 	static void cb_load_normal(Fl_Menu_* o, void* v);
 	static void cb_save_image(Fl_Menu_* o, void* v);
 	static void cb_exit(Fl_Menu_* o, void* v);
